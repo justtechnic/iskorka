@@ -1,0 +1,84 @@
+🌐 Сайт «Искорка»: http://127.0.0.1:8000
+   В локальной сети: по твоему IP
+ * Serving Flask app 'iskorka_server'
+ * Debug mode: off
+[31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:8000
+ * Running on http://10.45.72.184:8000
+[33mPress CTRL+C to quit[0m
+127.0.0.1 - - [21/Dec/2026 01:29:10] "GET /api/health HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 01:29:10] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 01:29:10] "[33mGET /manifest.webmanifest HTTP/1.1[0m" 404 -
+127.0.0.1 - - [21/Dec/2026 01:29:10] "[33mGET /api/pwa/qr?text=http://127.0.0.1:8000/i/kot-5089 HTTP/1.1[0m" 404 -
+127.0.0.1 - - [21/Dec/2026 01:29:10] "[33mGET /icons/favicon-32.png HTTP/1.1[0m" 404 -
+127.0.0.1 - - [21/Dec/2026 01:29:11] "GET /api/qr?text=http://127.0.0.1:8000/i/kot-5089 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 01:29:11] "[33mGET /apple-touch-icon.png HTTP/1.1[0m" 404 -
+127.0.0.1 - - [21/Dec/2026 01:29:11] "[33mGET /apple-touch-icon-precomposed.png HTTP/1.1[0m" 404 -
+127.0.0.1 - - [21/Dec/2026 01:29:11] "[33mGET /apple-touch-icon.png HTTP/1.1[0m" 404 -
+127.0.0.1 - - [21/Dec/2026 01:29:11] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+127.0.0.1 - - [21/Dec/2026 01:29:11] "[33mGET /icons/favicon-32.png HTTP/1.1[0m" 404 -
+127.0.0.1 - - [21/Dec/2026 01:29:11] "[33mGET /apple-touch-icon.png HTTP/1.1[0m" 404 -
+127.0.0.1 - - [21/Dec/2026 01:29:11] "[33mGET /apple-touch-icon-precomposed.png HTTP/1.1[0m" 404 -
+127.0.0.1 - - [21/Dec/2026 01:29:11] "[33mGET /apple-touch-icon.png HTTP/1.1[0m" 404 -
+127.0.0.1 - - [21/Dec/2026 01:29:11] "[33mGET /icons/favicon-32.png HTTP/1.1[0m" 404 -
+127.0.0.1 - - [21/Dec/2026 01:29:11] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+127.0.0.1 - - [21/Dec/2026 01:33:02] "[33mGET /apple-touch-icon-precomposed.png HTTP/1.1[0m" 404 -
+127.0.0.1 - - [21/Dec/2026 01:33:02] "[33mGET /apple-touch-icon.png HTTP/1.1[0m" 404 -
+127.0.0.1 - - [21/Dec/2026 01:33:02] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+127.0.0.1 - - [21/Dec/2026 01:33:02] "[33mGET /i/kot-5089 HTTP/1.1[0m" 404 -
+127.0.0.1 - - [21/Dec/2026 01:33:42] "GET /download HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 01:33:43] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+127.0.0.1 - - [21/Dec/2026 01:33:54] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 01:33:54] "[33mGET /manifest.webmanifest HTTP/1.1[0m" 404 -
+127.0.0.1 - - [21/Dec/2026 01:33:54] "[33mGET /api/pwa/qr?text=http://127.0.0.1:8000/i/kot-5089 HTTP/1.1[0m" 404 -
+127.0.0.1 - - [21/Dec/2026 01:33:54] "GET /api/qr?text=http://127.0.0.1:8000/i/kot-5089 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 01:34:06] "[33mGET /icons/favicon-32.png HTTP/1.1[0m" 404 -
+127.0.0.1 - - [21/Dec/2026 01:34:06] "[33mGET /apple-touch-icon.png HTTP/1.1[0m" 404 -
+127.0.0.1 - - [21/Dec/2026 01:34:06] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+127.0.0.1 - - [21/Dec/2026 01:34:06] "[33mGET /apple-touch-icon-precomposed.png HTTP/1.1[0m" 404 -
+127.0.0.1 - - [21/Dec/2026 01:34:31] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 01:34:31] "[33mGET /manifest.webmanifest HTTP/1.1[0m" 404 -
+127.0.0.1 - - [21/Dec/2026 01:34:31] "[33mGET /api/pwa/qr?text=http://127.0.0.1:8000/i/panda-2026 HTTP/1.1[0m" 404 -
+127.0.0.1 - - [21/Dec/2026 01:34:31] "[33mGET /icons/favicon-32.png HTTP/1.1[0m" 404 -
+127.0.0.1 - - [21/Dec/2026 01:34:31] "GET /api/qr?text=http://127.0.0.1:8000/i/panda-2026 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 01:34:50] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 01:34:50] "[33mGET /manifest.webmanifest HTTP/1.1[0m" 404 -
+127.0.0.1 - - [21/Dec/2026 01:34:50] "[33mGET /api/pwa/qr?text=http://127.0.0.1:8000/i/panda-2026 HTTP/1.1[0m" 404 -
+127.0.0.1 - - [21/Dec/2026 01:34:50] "GET /api/qr?text=http://127.0.0.1:8000/i/panda-2026 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 01:36:01] "[33mGET /api/pwa/qr?text=http://127.0.0.1:8000/i/sova-9506 HTTP/1.1[0m" 404 -
+127.0.0.1 - - [21/Dec/2026 01:36:01] "GET /api/qr?text=http://127.0.0.1:8000/i/sova-9506 HTTP/1.1" 200 -
+[2026-12-21 01:36:01,212] ERROR in app: Exception on /api/sync [POST]
+Traceback (most recent call last):
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/flask/app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/flask/app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/flask/app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/site-packages/flask/app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/Users/justtechnic/Desktop/iskorka/iskorka_server.py", line 105, in sync
+    uid = get_or_create_user(code)
+  File "/Users/justtechnic/Desktop/iskorka/iskorka_server.py", line 69, in get_or_create_user
+    row = c.execute("SELECT id FROM users WHERE code=?", (code,)).fetchone()
+          ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such column: code
+127.0.0.1 - - [21/Dec/2026 01:36:01] "[35m[1mPOST /api/sync HTTP/1.1[0m" 500 -
+127.0.0.1 - - [21/Dec/2026 01:36:21] "[33mGET /apple-touch-icon-precomposed.png HTTP/1.1[0m" 404 -
+127.0.0.1 - - [21/Dec/2026 01:36:21] "[33mGET /apple-touch-icon.png HTTP/1.1[0m" 404 -
+127.0.0.1 - - [21/Dec/2026 01:36:21] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+127.0.0.1 - - [21/Dec/2026 01:36:21] "[33mGET /i/sova-9506 HTTP/1.1[0m" 404 -
+127.0.0.1 - - [21/Dec/2026 01:43:14] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 01:43:14] "[33mGET /manifest.webmanifest HTTP/1.1[0m" 404 -
+127.0.0.1 - - [21/Dec/2026 01:43:15] "[33mGET /api/pwa/qr?text=http://127.0.0.1:8000/i/sova-9506 HTTP/1.1[0m" 404 -
+127.0.0.1 - - [21/Dec/2026 01:43:15] "GET /api/qr?text=http://127.0.0.1:8000/i/sova-9506 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 01:51:54] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 01:51:54] "[33mGET /manifest.webmanifest HTTP/1.1[0m" 404 -
+127.0.0.1 - - [21/Dec/2026 01:51:54] "[33mGET /api/pwa/qr?text=http://127.0.0.1:8000/i/kot-5089 HTTP/1.1[0m" 404 -
+127.0.0.1 - - [21/Dec/2026 01:51:54] "GET /api/qr?text=http://127.0.0.1:8000/i/kot-5089 HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 01:51:54] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [21/Dec/2026 01:51:54] "[33mGET /manifest.webmanifest HTTP/1.1[0m" 404 -
+127.0.0.1 - - [21/Dec/2026 01:51:54] "[33mGET /api/pwa/qr?text=http://127.0.0.1:8000/i/kot-5089 HTTP/1.1[0m" 404 -
+127.0.0.1 - - [21/Dec/2026 01:51:54] "GET /api/qr?text=http://127.0.0.1:8000/i/kot-5089 HTTP/1.1" 200 -

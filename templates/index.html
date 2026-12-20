@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Искорка 🐼</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="stats">
+      <span id="stat-xp" class="chip">⭐ XP: 0</span>
+      <span id="stat-coins" class="chip">💰 0</span>
+      <span id="stat-mood" class="chip">😊 80%</span>
+    </div>
+    <button id="btn-demo" class="btn small orange">🎬 Демо-режим</button>
+  </header>
+
+  <main>
+    <div id="bubble" class="bubble">Привет! Я Искорка! 🐼 Добавь свою оценку!</div>
+    <div class="pet-zone">
+      <img id="pet-img" class="pet" alt="Питомец">
+      <div id="pet-emoji" class="pet-emoji hidden">🐼</div>
+    </div>
+  </main>
+
+  <footer>
+    <button id="btn-grade" class="btn big">📚 Добавить оценку</button>
+    <div class="row">
+      <button id="btn-feed" class="btn half">🍎 Покормить (5💰)</button>
+      <button id="btn-stroke" class="btn half">👋 Погладить</button>
+    </div>
+    <button id="btn-dash" class="btn wide gray">📊 Дашборд (для учителя)</button>
+  </footer>
+</div>
+
+<div id="modal-grade" class="overlay hidden">
+  <div class="modal">
+    <h2>Новая оценка</h2>
+    <label>Предмет</label>
+    <select id="sel-subject"></select>
+    <label>Оценка</label>
+    <select id="sel-grade">
+      <option>5</option><option>4</option><option>3</option><option>2</option>
+    </select>
+    <div class="row">
+      <button id="btn-save-grade" class="btn half">Сохранить</button>
+      <button id="btn-close-grade" class="btn half gray">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-dash" class="overlay hidden">
+  <div class="modal">
+    <h2>📊 Личные нормы по предметам</h2>
+    <div id="dash-profiles"></div>
+    <h2>📝 Последние события</h2>
+    <div id="dash-recent"></div>
+    <button id="btn-close-dash" class="btn wide gray">Закрыть</button>
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

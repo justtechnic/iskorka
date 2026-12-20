@@ -1,0 +1,1684 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Искорка 🐼 — бамбуковый питомец</title>
+<style>
+:root{
+  --bg0:#07130f; --bg1:#0c211a; --surf:#122b21; --surf2:#1a3a2c; --line:#2c5a44;
+  --bamboo:#3fae6a; --bamboo-deep:#1f7a4d; --leaf:#7fd67f; --blossom:#ff7bac;
+  --amber:#ffb020; --gold:#ffd166; --red:#ff5d5d; --blue:#4cc3ff; --violet:#a78bfa;
+  --ink:#161a17; --paper:#f6f2e9; --text:#eaf5ec; --muted:#9db8a6; --scrim:rgba(4,12,8,.72);
+  --r:18px; --shadow:0 18px 50px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:-apple-system,"SF Pro Rounded","Segoe UI",Roboto,Arial,sans-serif;
+  background:var(--bg0); color:var(--text); overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:var(--bg1)}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--bamboo-deep),var(--bamboo));border-radius:8px;border:2px solid var(--bg1)}
+::-webkit-scrollbar-thumb:hover{background:var(--leaf)}
+*{scrollbar-width:thin;scrollbar-color:var(--bamboo) var(--bg1)}
+button{font-family:inherit;cursor:pointer;border:none;color:inherit}
+input,select{font-family:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:8px}
+
+/* ===== ambient scene ===== */
+#scene{position:fixed;inset:0;z-index:0;overflow:hidden;
+  background:
+    radial-gradient(900px 600px at 82% -8%, rgba(255,209,102,.16), transparent 60%),
+    radial-gradient(700px 500px at 8% 108%, rgba(63,174,106,.20), transparent 60%),
+    linear-gradient(160deg,var(--bg0),var(--bg1) 55%,#0a1a14);
+}
+#scene .aurora{position:absolute;width:60vw;height:60vw;border-radius:50%;filter:blur(90px);opacity:.22;mix-blend-mode:screen}
+#scene .a1{background:radial-gradient(circle,var(--bamboo),transparent 65%);top:-20vw;left:-12vw;animation:drift1 26s ease-in-out infinite alternate}
+#scene .a2{background:radial-gradient(circle,var(--blossom),transparent 65%);bottom:-26vw;right:-14vw;opacity:.14;animation:drift2 32s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(9vw,7vh) scale(1.12)}}
+@keyframes drift2{to{transform:translate(-8vw,-6vh) scale(1.08)}}
+#moon{position:absolute;top:6vh;right:9vw;width:110px;height:110px;border-radius:50%;
+  background:radial-gradient(circle at 38% 34%,#fff7e0,var(--gold) 58%,#caa64f);
+  box-shadow:0 0 70px 24px rgba(255,209,102,.28);opacity:.9}
+.bamboo-layer{position:absolute;inset:-4vh -6vw;pointer-events:none;will-change:transform}
+.bamboo-layer svg{width:100%;height:100%}
+#bl1{opacity:.30;transform:translate(calc(var(--px,0)*-10px),calc(var(--py,0)*-6px))}
+#bl2{opacity:.5;transform:translate(calc(var(--px,0)*-20px),calc(var(--py,0)*-10px))}
+#bl3{opacity:.85;transform:translate(calc(var(--px,0)*-34px),calc(var(--py,0)*-16px))}
+.firefly{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--gold);
+  box-shadow:0 0 10px 3px rgba(255,209,102,.7);animation:fly var(--d) ease-in-out infinite alternate;opacity:.8}
+@keyframes fly{0%{transform:translate(0,0);opacity:.25}50%{opacity:.95}100%{transform:translate(var(--fx),var(--fy));opacity:.3}}
+.leaf{position:absolute;top:-6vh;width:16px;height:8px;border-radius:0 100% 0 100%;background:linear-gradient(90deg,var(--bamboo),var(--leaf));opacity:.55;animation:fall var(--d) linear infinite}
+@keyframes fall{0%{transform:translate(0,-6vh) rotate(0)}100%{transform:translate(var(--fx),112vh) rotate(540deg)}}
+#grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+#ground{position:absolute;bottom:-6vh;left:50%;transform:translateX(-50%);width:120vw;height:26vh;border-radius:50% 50% 0 0;
+  background:radial-gradient(ellipse at 50% 0%,var(--bamboo-deep),#0d241a 70%);opacity:.9}
+
+/* ===== topbar ===== */
+#topbar{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:10px 16px;background:rgba(9,22,17,.78);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);
+  transform:translateY(-100%);transition:transform .6s cubic-bezier(.2,.9,.3,1)}
+body.ready #topbar{transform:none}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;letter-spacing:.3px}
+.logo .paw{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-size:19px;
+  background:linear-gradient(135deg,var(--bamboo),var(--bamboo-deep));box-shadow:0 4px 14px rgba(63,174,106,.4)}
+#petNameBtn{background:none;font-weight:800;font-size:16px;color:var(--text);padding:4px 8px;border-radius:10px}
+#petNameBtn:hover{background:var(--surf2)}
+.stagechip{font-size:12px;font-weight:700;color:var(--gold);background:rgba(255,209,102,.12);border:1px solid rgba(255,209,102,.35);padding:3px 9px;border-radius:999px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;background:var(--surf);border:1px solid var(--line);padding:5px 11px;border-radius:999px;white-space:nowrap}
+.chip.gold{color:var(--gold);border-color:rgba(255,209,102,.4)}
+.chip.xp{color:var(--leaf)}
+.chip .mini{width:52px;height:5px;border-radius:4px;background:var(--bg0);overflow:hidden}
+.chip .mini i{display:block;height:100%;background:linear-gradient(90deg,var(--bamboo),var(--leaf));border-radius:4px}
+#dailyChip{cursor:pointer;color:var(--blossom);border-color:rgba(255,123,172,.4)}
+#dailyChip:hover{filter:brightness(1.2)}
+#dailyChip.done{color:var(--muted);cursor:default;border-color:var(--line)}
+.tabs{display:flex;gap:4px;background:var(--bg0);border:1px solid var(--line);border-radius:999px;padding:3px;margin-left:auto}
+.tabs button{background:none;padding:7px 15px;border-radius:999px;font-weight:700;font-size:13px;color:var(--muted);transition:.2s}
+.tabs button.active{background:linear-gradient(135deg,var(--bamboo),var(--bamboo-deep));color:#fff;box-shadow:0 3px 12px rgba(63,174,106,.4)}
+.iconbtn{width:38px;height:38px;border-radius:12px;background:var(--surf);border:1px solid var(--line);font-size:16px;display:grid;place-items:center;transition:.2s}
+.iconbtn:hover{background:var(--surf2);transform:translateY(-1px)}
+.iconbtn.off{opacity:.55}
+
+/* ===== layout ===== */
+#app{position:relative;z-index:2;padding-top:70px;min-height:100vh}
+.view{display:none;animation:viewIn .45s cubic-bezier(.2,.9,.3,1)}
+.view.active{display:block}
+@keyframes viewIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ===== pet view ===== */
+#view-pet{min-height:calc(100vh - 70px);display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 16px 26px;position:relative}
+#view-pet.active{display:flex}
+#bubble{max-width:440px;min-height:52px;text-align:center;font-size:16px;font-weight:600;line-height:1.4;
+  background:linear-gradient(135deg,var(--surf2),var(--surf));border:1px solid var(--line);border-radius:20px;padding:13px 20px;
+  box-shadow:var(--shadow);position:relative;opacity:0;transform:scale(.8);transition:.3s}
+body.ready #bubble{opacity:1;transform:none;transition-delay:.35s}
+#bubble::after{content:"";position:absolute;bottom:-9px;left:50%;transform:translateX(-50%) rotate(45deg);width:16px;height:16px;background:var(--surf);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+#bubble.pop{animation:pop .4s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{0%{transform:scale(.82)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+#pandaWrap{width:min(340px,72vw);height:min(340px,72vw);position:relative;opacity:0;transform:scale(.6) translateY(30px)}
+body.ready #pandaWrap{opacity:1;transform:none;transition:.7s cubic-bezier(.2,1.3,.35,1) .2s}
+#pandaWrap svg{width:100%;height:100%;overflow:visible}
+#pandaScale{transform:scale(var(--pscale,1));transform-origin:50% 92%;transition:transform .6s cubic-bezier(.2,1.2,.4,1)}
+#pandaRoot{transform-origin:50% 92%}
+#pandaBody{transform-box:fill-box;transform-origin:50% 100%;animation:breathe 3.2s ease-in-out infinite}
+#pandaHead{transform-box:fill-box;transform-origin:50% 90%;animation:bob 3.2s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.035)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+#pandaWrap.s-happy #pandaRoot{animation:bounce .55s ease-in-out infinite}
+@keyframes bounce{0%,100%{transform:translateY(0) scale(1,1)}30%{transform:translateY(-26px) scale(.97,1.05)}60%{transform:translateY(0) scale(1.06,.93)}}
+#pandaWrap.s-sad #pandaRoot{animation:droop 1.6s ease-in-out infinite}
+@keyframes droop{0%,100%{transform:translateY(4px) rotate(-2.5deg)}50%{transform:translateY(9px) rotate(-3.5deg)}}
+#pandaWrap.s-love #pandaRoot{animation:wiggle .5s ease-in-out infinite}
+@keyframes wiggle{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+#pandaWrap.s-eat #bamboo{animation:chewbam .4s ease-in-out infinite}
+@keyframes chewbam{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(-4px,3px) rotate(-6deg)}}
+#eyesHappy,#eyesSad,#eyesSleep,#mouthFrown,#mouthEat,#tear,#bamboo,.acc{display:none}
+#pandaWrap.s-happy #eyesOpen,#pandaWrap.s-love #eyesOpen,#pandaWrap.s-eat #eyesOpen{display:none}
+#pandaWrap.s-happy #eyesHappy,#pandaWrap.s-love #eyesHappy,#pandaWrap.s-eat #eyesHappy{display:block}
+#pandaWrap.s-sad #eyesOpen{display:none}#pandaWrap.s-sad #eyesSad{display:block}
+#pandaWrap.s-sad #mouthSmile{display:none}#pandaWrap.s-sad #mouthFrown{display:block}#pandaWrap.s-sad #tear{display:block;animation:teardrop 1.4s ease-in infinite}
+@keyframes teardrop{0%{transform:translateY(0);opacity:0}30%{opacity:1}100%{transform:translateY(16px);opacity:0}}
+#pandaWrap.s-eat #mouthSmile{display:none}#pandaWrap.s-eat #mouthEat{display:block;transform-box:fill-box;transform-origin:center;animation:chew .3s ease-in-out infinite}
+#pandaWrap.s-eat #bamboo{display:block}
+@keyframes chew{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.4)}}
+#pandaWrap.s-sleep #eyesOpen{display:none}#pandaWrap.s-sleep #eyesSleep{display:block}
+#pandaWrap.s-sleep #pandaBody{animation-duration:5s}
+#pandaWrap.blinking #eyelids{transform:scaleY(1)}
+#eyelids{transform-box:fill-box;transform-origin:center;transform:scaleY(0);transition:transform .07s}
+#pandaWrap.legend #aura{display:block}
+#aura{display:none;transform-box:fill-box;transform-origin:center;animation:spin 9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.acc.on{display:block}
+
+/* stat bars */
+#stats{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:2px}
+.stat{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--muted)}
+.stat .bar{width:86px;height:9px;border-radius:6px;background:rgba(0,0,0,.4);border:1px solid var(--line);overflow:hidden}
+.stat .bar i{display:block;height:100%;border-radius:6px;transition:width .5s cubic-bezier(.2,.9,.3,1)}
+#bMood i{background:linear-gradient(90deg,var(--blossom),var(--gold))}
+#bEnergy i{background:linear-gradient(90deg,var(--blue),var(--violet))}
+#bSat i{background:linear-gradient(90deg,var(--bamboo),var(--leaf))}
+
+/* action dock */
+#dock{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.dockbtn{width:76px;display:flex;flex-direction:column;align-items:center;gap:6px;background:none}
+.dockbtn .ic{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-size:26px;
+  background:linear-gradient(145deg,var(--surf2),var(--surf));border:2px solid var(--line);
+  box-shadow:0 8px 20px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.06);transition:.18s cubic-bezier(.2,1.3,.4,1)}
+.dockbtn:hover .ic{transform:translateY(-5px) scale(1.06);border-color:var(--bamboo);box-shadow:0 12px 26px rgba(63,174,106,.35)}
+.dockbtn:active .ic{transform:scale(.92)}
+.dockbtn span{font-size:11.5px;font-weight:700;color:var(--muted)}
+.dockbtn.primary .ic{background:linear-gradient(145deg,var(--blossom),#e0568a);border-color:#ff9dc4;box-shadow:0 10px 26px rgba(255,123,172,.45)}
+.dockbtn.primary span{color:var(--blossom)}
+.dockbtn:disabled{opacity:.45;pointer-events:none}
+
+/* ===== journal ===== */
+#view-journal,#view-shop{max-width:1180px;margin:0 auto;padding:18px 18px 60px}
+.jhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.jhead h1{font-size:24px;font-weight:800}
+.jhead .count{color:var(--muted);font-size:13px;font-weight:600}
+.btn{background:linear-gradient(135deg,var(--bamboo),var(--bamboo-deep));color:#fff;font-weight:700;font-size:14px;padding:10px 16px;border-radius:13px;box-shadow:0 5px 16px rgba(63,174,106,.3);transition:.18s}
+.btn:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--surf);border:1px solid var(--line);box-shadow:none;color:var(--text)}
+.btn.pink{background:linear-gradient(135deg,var(--blossom),#e0568a);box-shadow:0 5px 16px rgba(255,123,172,.35)}
+.btn.gold{background:linear-gradient(135deg,var(--gold),var(--amber));color:#3a2a00}
+.btn.danger{background:linear-gradient(135deg,var(--red),#d63c3c)}
+.btn.sm{padding:7px 12px;font-size:12.5px;border-radius:10px}
+.controls{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.controls input[type=search],.controls select{background:var(--surf);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:9px 13px;font-size:13.5px;font-weight:600}
+.controls input[type=search]{min-width:190px;flex:1}
+.controls input::placeholder{color:var(--muted)}
+.viewsrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.viewsrow .lbl{font-size:12px;font-weight:700;color:var(--muted)}
+.vchip{display:inline-flex;align-items:center;gap:7px;background:var(--surf);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;cursor:grab;transition:.15s}
+.vchip:hover{border-color:var(--bamboo)}
+.vchip.active{border-color:var(--gold);color:var(--gold)}
+.vchip.dragover{border-color:var(--blossom);transform:scale(1.05)}
+.vchip button{background:none;color:var(--muted);font-size:13px;padding:0 2px}
+.vchip button:hover{color:var(--red)}
+#subjCards{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x mandatory;margin-bottom:8px}
+.scard{flex:0 0 172px;scroll-snap-align:start;background:linear-gradient(160deg,var(--surf2),var(--surf));border:1px solid var(--line);border-radius:var(--r);padding:14px;cursor:pointer;transition:.18s;position:relative}
+.scard:hover{transform:translateY(-4px);border-color:var(--sc);box-shadow:0 12px 26px rgba(0,0,0,.4)}
+.scard.dragover{border-color:var(--gold);transform:scale(1.04)}
+.scard .dot{width:10px;height:10px;border-radius:50%;background:var(--sc);box-shadow:0 0 10px var(--sc)}
+.scard h3{font-size:13.5px;font-weight:800;margin:7px 0 2px;display:flex;align-items:center;gap:7px}
+.scard .norm{font-size:27px;font-weight:800;color:var(--sc)}
+.scard .meta{font-size:11.5px;color:var(--muted);font-weight:600;margin-top:2px}
+.scard .trend{position:absolute;top:12px;right:12px;font-size:14px}
+.scard svg.spark{width:100%;height:30px;margin-top:8px}
+.hintline{font-size:11.5px;color:var(--muted);margin:-4px 0 12px;font-weight:600}
+#bulkbar{display:none;align-items:center;gap:12px;background:linear-gradient(135deg,rgba(255,93,93,.16),rgba(255,123,172,.12));border:1px solid rgba(255,93,93,.4);border-radius:14px;padding:10px 15px;margin-bottom:12px;font-weight:700;font-size:13.5px}
+#bulkbar.on{display:flex}
+.gtable{display:flex;flex-direction:column;gap:8px}
+.grow{display:grid;grid-template-columns:34px 70px 150px 44px 130px 1fr 120px 70px;align-items:center;gap:10px;
+  background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:11px 14px;cursor:pointer;transition:.15s;animation:rowIn .3s ease}
+@keyframes rowIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.grow:hover{border-color:var(--bamboo);background:var(--surf2)}
+.grow.selected{border-color:var(--gold);background:rgba(255,209,102,.07)}
+.gdate{font-size:12px;color:var(--muted);font-weight:600}
+.gsub{font-size:12.5px;font-weight:800;color:var(--sc);display:flex;align-items:center;gap:6px}
+.gsub::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--sc);box-shadow:0 0 8px var(--sc)}
+.ggrade{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:17px;color:#08130d;background:var(--gc);box-shadow:0 3px 10px color-mix(in srgb,var(--gc) 50%,transparent)}
+.greact{font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;white-space:nowrap}
+.r-support{background:rgba(255,209,102,.16);color:var(--gold)}
+.r-happy{background:rgba(63,174,106,.18);color:var(--leaf)}
+.r-neutral{background:rgba(76,195,255,.14);color:var(--blue)}
+.r-learn{background:rgba(157,184,166,.14);color:var(--muted)}
+.r-sad{background:rgba(255,176,32,.14);color:var(--amber)}
+.r-concerned{background:rgba(255,93,93,.14);color:var(--red)}
+.gmsg{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.greward{font-size:11.5px;font-weight:700;color:var(--leaf);white-space:nowrap}
+.gact{display:flex;gap:5px;justify-content:flex-end}
+.gact button{width:30px;height:30px;border-radius:9px;background:var(--bg0);border:1px solid var(--line);font-size:13px;transition:.15s}
+.gact button:hover{border-color:var(--bamboo);transform:scale(1.1)}
+.gact button[data-del]:hover{border-color:var(--red)}
+.chk{display:grid;place-items:center;cursor:pointer}
+.chk input{display:none}
+.chk span{width:20px;height:20px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;transition:.15s;font-size:12px;color:#08130d}
+.chk input:checked+span{background:var(--gold);border-color:var(--gold)}
+.chk input:checked+span::after{content:"✓";font-weight:800}
+.empty{text-align:center;padding:50px 20px;color:var(--muted)}
+.empty .big{font-size:52px;margin-bottom:12px}
+.empty p{font-weight:600;margin-bottom:16px}
+
+/* ===== shop ===== */
+.shopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px}
+.item{background:linear-gradient(160deg,var(--surf2),var(--surf));border:1px solid var(--line);border-radius:var(--r);padding:18px;text-align:center;transition:.18s}
+.item:hover{transform:translateY(-4px);border-color:var(--gold)}
+.item .preview{font-size:44px;height:64px;display:grid;place-items:center;filter:drop-shadow(0 6px 12px rgba(0,0,0,.4))}
+.item h3{font-size:15px;font-weight:800;margin:6px 0 3px}
+.item .desc{font-size:11.5px;color:var(--muted);font-weight:600;min-height:30px}
+.item .price{font-size:14px;font-weight:800;color:var(--gold);margin:8px 0}
+.item.owned{border-color:var(--bamboo)}
+.item.equipped{border-color:var(--gold);box-shadow:0 0 22px rgba(255,209,102,.2)}
+.item .btn{width:100%}
+
+/* ===== overlays ===== */
+.overlay{position:fixed;inset:0;z-index:60;background:var(--scrim);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:20px}
+.overlay.open{display:flex;animation:fadeIn .25s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{width:100%;max-width:400px;background:linear-gradient(165deg,var(--surf2),var(--surf));border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:var(--shadow);animation:modalIn .35s cubic-bezier(.2,1.2,.4,1);max-height:88vh;overflow-y:auto}
+@keyframes modalIn{from{opacity:0;transform:translateY(26px) scale(.94)}to{opacity:1;transform:none}}
+.modal h2{font-size:19px;font-weight:800;margin-bottom:14px}
+.modal label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:12px 0 6px}
+.modal select,.modal input[type=text],.modal input[type=datetime-local]{width:100%;background:var(--bg0);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:11px 13px;font-size:14px;font-weight:600}
+.gradebtns{display:flex;gap:9px}
+.gradebtns button{flex:1;height:56px;border-radius:14px;font-size:24px;font-weight:800;background:var(--bg0);border:2px solid var(--line);color:var(--muted);transition:.15s}
+.gradebtns button.sel{color:#08130d;border-color:transparent;transform:scale(1.06)}
+.gradebtns button[data-g="5"].sel{background:var(--bamboo)}
+.gradebtns button[data-g="4"].sel{background:var(--blue)}
+.gradebtns button[data-g="3"].sel{background:var(--amber)}
+.gradebtns button[data-g="2"].sel{background:var(--red)}
+#gmHint{font-size:12.5px;color:var(--muted);font-weight:600;background:var(--bg0);border:1px solid var(--line);border-radius:11px;padding:9px 12px;margin-top:12px}
+.modal .row{display:flex;gap:9px;margin-top:18px}
+.modal .row .btn{flex:1}
+.foodlist{display:flex;flex-direction:column;gap:9px}
+.food{display:flex;align-items:center;gap:13px;background:var(--bg0);border:1px solid var(--line);border-radius:14px;padding:12px 14px;transition:.15s;text-align:left}
+.food:hover{border-color:var(--bamboo);transform:translateX(4px)}
+.food .fe{font-size:30px}
+.food .fn{font-weight:800;font-size:14px}
+.food .fd{font-size:11.5px;color:var(--muted);font-weight:600}
+.food .fp{margin-left:auto;font-weight:800;color:var(--gold);font-size:14px;white-space:nowrap}
+#drawer{position:fixed;top:0;right:0;bottom:0;z-index:65;width:min(430px,100vw);background:linear-gradient(180deg,var(--surf2),var(--bg1));border-left:1px solid var(--line);box-shadow:-20px 0 60px rgba(0,0,0,.5);transform:translateX(105%);transition:transform .4s cubic-bezier(.2,.9,.3,1);overflow-y:auto;padding:22px}
+#drawer.open{transform:none}
+#drawer .close{position:sticky;top:0;float:right;width:36px;height:36px;border-radius:11px;background:var(--bg0);border:1px solid var(--line);font-size:15px;z-index:2}
+#drawer h2{font-size:20px;font-weight:800;margin:6px 0 4px;padding-right:44px}
+#drawer .sub{color:var(--muted);font-size:13px;font-weight:600;margin-bottom:14px}
+.dstat{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.dstat .chip{font-size:12.5px}
+.dlist{display:flex;flex-direction:column;gap:7px;margin-top:12px}
+.drow{display:flex;align-items:center;gap:10px;background:var(--bg0);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:13px}
+.drow .ggrade{width:30px;height:30px;font-size:15px}
+.drow .dd{color:var(--muted);font-size:11.5px;font-weight:600;margin-left:auto;white-space:nowrap}
+.bigchart{width:100%;height:120px;background:var(--bg0);border:1px solid var(--line);border-radius:14px;margin:10px 0}
+#toasts{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:9px;align-items:center;pointer-events:none}
+.toast{pointer-events:auto;display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,var(--surf2),var(--surf));border:1px solid var(--line);border-radius:15px;padding:12px 18px;font-size:13.5px;font-weight:700;box-shadow:var(--shadow);animation:toastIn .35s cubic-bezier(.2,1.2,.4,1)}
+@keyframes toastIn{from{opacity:0;transform:translateY(20px) scale(.9)}to{opacity:1;transform:none}}
+.toast button{background:linear-gradient(135deg,var(--gold),var(--amber));color:#3a2a00;font-weight:800;font-size:12.5px;padding:7px 13px;border-radius:10px}
+#fx{position:fixed;inset:0;z-index:70;pointer-events:none;overflow:hidden}
+.confetti{position:absolute;width:9px;height:13px;border-radius:2px;animation:conf 1.5s cubic-bezier(.2,.6,.4,1) forwards}
+@keyframes conf{0%{transform:translate(0,0) rotate(0);opacity:1}30%{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:1}100%{transform:translate(calc(var(--dx)*1.4),62vh) rotate(calc(var(--r)*2));opacity:0}}
+.floater{position:absolute;font-weight:800;font-size:17px;text-shadow:0 2px 8px rgba(0,0,0,.6);animation:rise 1.3s ease-out forwards;white-space:nowrap}
+@keyframes rise{0%{transform:translateY(0) scale(.7);opacity:0}20%{opacity:1;transform:translateY(-14px) scale(1.1)}100%{transform:translateY(-90px) scale(1);opacity:0}}
+#evoBanner{position:fixed;inset:0;z-index:75;display:none;align-items:center;justify-content:center;background:var(--scrim);backdrop-filter:blur(8px)}
+#evoBanner.open{display:flex}
+#evoBanner .card{text-align:center;background:linear-gradient(160deg,var(--surf2),var(--surf));border:2px solid var(--gold);border-radius:26px;padding:40px 50px;box-shadow:0 0 80px rgba(255,209,102,.35);animation:modalIn .5s cubic-bezier(.2,1.3,.4,1)}
+#evoBanner .em{font-size:70px;animation:bounce .6s ease-in-out infinite}
+#evoBanner h2{font-size:26px;font-weight:800;color:var(--gold);margin:12px 0 6px}
+#evoBanner p{color:var(--muted);font-weight:600;margin-bottom:20px}
+.info p{font-size:13.5px;line-height:1.6;color:var(--text);margin-bottom:10px}
+.info .ex{background:var(--bg0);border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:13px;margin:8px 0;font-weight:600}
+.info .ex b{color:var(--leaf)} .info .ex i{color:var(--amber);font-style:normal}
+
+@media (max-width:860px){
+  .grow{grid-template-columns:30px 44px 1fr 44px 64px;grid-template-areas:"chk date sub grade act" "chk react msg msg reward";row-gap:5px}
+  .chk{grid-area:chk}.gdate{grid-area:date}.gsub{grid-area:sub}.ggrade{grid-area:grade}.greact{grid-area:react}.gmsg{grid-area:msg;white-space:normal}.greward{grid-area:reward;text-align:right}.gact{grid-area:act}
+  .tabs{margin-left:0;order:9;width:100%;justify-content:center}
+  #topbar{gap:7px}
+  .dockbtn{width:64px}.dockbtn .ic{width:54px;height:54px;font-size:22px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
+/* ===== синхронизация ===== */
+.syncchip{display:inline-flex;align-items:center;gap:7px;background:var(--surf);border:1px solid var(--line);
+  border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:800;color:var(--muted);transition:.2s;white-space:nowrap}
+.syncchip:hover{transform:translateY(-1px);border-color:var(--bamboo)}
+.syncchip .si{font-size:14px;line-height:1}
+.syncchip.ok{color:var(--leaf);border-color:rgba(63,174,106,.5);background:rgba(63,174,106,.1)}
+.syncchip.syncing{color:var(--blue);border-color:rgba(76,195,255,.5);background:rgba(76,195,255,.1)}
+.syncchip.syncing .si{display:inline-block;animation:syncspin 1s linear infinite}
+@keyframes syncspin{to{transform:rotate(360deg)}}
+.syncchip.error{color:var(--amber);border-color:rgba(255,176,32,.5);background:rgba(255,176,32,.1)}
+.syncchip.offline{color:var(--muted)}
+.syncchip.guest{color:var(--blossom);border-color:rgba(255,123,172,.45);background:rgba(255,123,172,.09)}
+.sybox{background:var(--bg0);border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin:12px 0;font-size:13px;line-height:1.55;font-weight:600;color:var(--muted)}
+.sybox b{color:var(--leaf)}
+.sybox .code{display:inline-block;font-family:ui-monospace,Menlo,monospace;background:var(--surf2);border:1px dashed var(--bamboo);
+  color:var(--gold);padding:3px 10px;border-radius:8px;font-size:13.5px;letter-spacing:.4px;word-break:break-all}
+.syrow{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.syrow .btn{flex:1;min-width:130px}
+.symeta{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.symeta .chip{font-size:11.5px}
+.syhint{font-size:11.5px;color:var(--muted);font-weight:600;margin-top:8px;line-height:1.5}
+.sydot{width:8px;height:8px;border-radius:50%;background:var(--muted);display:inline-block}
+.sydot.on{background:var(--leaf);box-shadow:0 0 9px var(--leaf)}
+
+
+/* ===== МЭШ ===== */
+.meshchip{display:inline-flex;align-items:center;gap:7px;background:linear-gradient(135deg,#1f7a4d,#2f9e5f);
+  border:1px solid #3fae6a;border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:800;color:#eafff2;
+  transition:.2s;white-space:nowrap;box-shadow:0 4px 14px rgba(63,174,106,.28)}
+.meshchip:hover{transform:translateY(-1px);filter:brightness(1.12)}
+.meshchip.off{background:var(--surf);border-color:var(--line);color:var(--muted);box-shadow:none}
+.meshchip.busy .mi{display:inline-block;animation:syncspin 1s linear infinite}
+.mbox{background:var(--bg0);border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin:12px 0;
+  font-size:13px;line-height:1.55;font-weight:600;color:var(--muted)}
+.mbox b{color:var(--leaf)}
+.msteps{counter-reset:s;font-size:12.5px;line-height:1.7;color:var(--muted);font-weight:600;margin:8px 0 0;padding-left:2px}
+.msteps li{list-style:none;counter-increment:s;margin-bottom:5px}
+.msteps li::before{content:counter(s);display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;
+  background:var(--bamboo-deep);color:#eafff2;font-size:11px;font-weight:800;margin-right:8px}
+.msteps code{background:var(--surf2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;
+  font-family:ui-monospace,Menlo,monospace;color:var(--gold);font-size:12px}
+.mrow{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.mrow .btn{flex:1;min-width:130px}
+.mtoggle{display:flex;align-items:center;gap:10px;background:var(--bg0);border:1px solid var(--line);
+  border-radius:12px;padding:11px 13px;margin-top:12px;font-size:13px;font-weight:700;cursor:pointer}
+.mtoggle input{display:none}
+.mtoggle .sw{width:42px;height:24px;border-radius:999px;background:var(--surf2);border:1px solid var(--line);
+  position:relative;transition:.2s;flex:0 0 auto}
+.mtoggle .sw::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;
+  background:var(--muted);transition:.2s}
+.mtoggle input:checked+.sw{background:var(--bamboo-deep);border-color:var(--bamboo)}
+.mtoggle input:checked+.sw::after{left:20px;background:var(--leaf)}
+.mmeta{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.mmeta .chip{font-size:11.5px}
+
+
+/* ===== QR для телефона ===== */
+.qrwrap{text-align:center}
+.qrwrap .qrimg{background:#fff;border-radius:18px;padding:10px;display:inline-block;margin:8px 0 12px}
+.qrwrap .qrimg img{width:210px;height:210px;display:block;image-rendering:pixelated}
+.qrwrap .bigcode{font-family:ui-monospace,Menlo,monospace;font-size:24px;font-weight:800;color:var(--gold);
+  background:var(--bg0);border:2px dashed var(--bamboo);border-radius:14px;padding:12px;margin:6px 0;word-break:break-all}
+.qrwrap .linkline{font-size:11.5px;color:var(--muted);font-weight:600;word-break:break-all;margin-top:8px}
+.qrsteps{list-style:none;counter-reset:q;text-align:left;margin:14px 0 0}
+.qrsteps li{counter-increment:q;font-size:13px;font-weight:600;color:var(--text);margin-bottom:8px;line-height:1.45}
+.qrsteps li::before{content:counter(q);display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;
+  background:var(--bamboo-deep);color:#eafff2;font-weight:800;font-size:12px;margin-right:9px}
+
+</style>
+</head>
+<body>
+<div id="scene">
+  <div class="aurora a1"></div><div class="aurora a2"></div><div id="moon"></div>
+  <div class="bamboo-layer" id="bl1"></div>
+  <div class="bamboo-layer" id="bl2"></div>
+  <div class="bamboo-layer" id="bl3"></div>
+  <div id="ground"></div>
+</div>
+<div id="grain"></div>
+
+<header id="topbar">
+  <div class="logo"><span class="paw">🐼</span>Искорка</div>
+  <button id="petNameBtn" title="Переименовать питомца">Искорка</button>
+  <span class="stagechip" id="stageChip">🐣 Детёныш</span>
+  <span class="chip xp" id="xpChip">⭐ 0 <span class="mini"><i id="xpBar"></i></span></span>
+  <span class="chip gold" id="coinChip">💰 50</span>
+  <span class="chip" id="dailyChip">🎁 Бонус +25</span>
+  <nav class="tabs">
+    <button data-view="pet" class="active">🐼 Питомец</button>
+    <button data-view="journal">📔 Дневник</button>
+    <button data-view="shop">🛍 Магазин</button>
+  </nav>
+    <button class="meshchip off" id="meshBtn" title="Подключить МЭШ — оценки сами появятся в Искорке"><span class="mi">🏫</span><span class="ml">МЭШ</span></button>
+  <button class="syncchip guest" id="syncBtn" title="Синхронизация сайта и приложения"><span class="si">☁️</span><span class="sl">Гость</span></button>
+  <button class="iconbtn" id="soundBtn" title="Звук">🔊</button>
+  <button class="iconbtn" id="demoBtn" title="Демо-данные для защиты">🎬</button>
+  <button class="iconbtn" id="resetBtn" title="Начать заново">↺</button>
+<!--ISKDL2--><button id="dlBtn" type="button" title="Скачать приложение на телефон или компьютер">📲 Скачать</button><!--/ISKDL2-->
+</header>
+
+<div id="app">
+  <!-- PET -->
+  <section class="view active" id="view-pet">
+    <div id="bubble">Привет! Я Искорка! 🐼 Добавь оценку — и увидишь мою реакцию!</div>
+    <div id="pandaWrap" class="s-idle">
+      <svg viewBox="0 0 220 220" aria-label="Панда Искорка">
+        <defs>
+          <radialGradient id="furW" cx="42%" cy="34%" r="75%"><stop offset="0%" stop-color="#fffdf7"/><stop offset="100%" stop-color="#e9e2d2"/></radialGradient>
+          <linearGradient id="furB" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b322c"/><stop offset="100%" stop-color="#12160f"/></linearGradient>
+          <linearGradient id="goldG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffe9a8"/><stop offset="100%" stop-color="#f0b429"/></linearGradient>
+          <linearGradient id="bamG" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#2f9e5f"/><stop offset="100%" stop-color="#7fd67f"/></linearGradient>
+        </defs>
+        <g id="pandaScale">
+        <g id="aura"><circle cx="110" cy="118" r="96" fill="none" stroke="url(#goldG)" stroke-width="2.5" stroke-dasharray="6 14" opacity=".8"/></g>
+        <ellipse cx="110" cy="204" rx="62" ry="10" fill="rgba(0,0,0,.38)"/>
+        <g id="pandaRoot">
+          <g id="pandaBody">
+            <ellipse cx="62" cy="150" rx="14" ry="27" fill="url(#furB)" transform="rotate(18 62 150)"/>
+            <ellipse cx="158" cy="150" rx="14" ry="27" fill="url(#furB)" transform="rotate(-18 158 150)"/>
+            <ellipse cx="110" cy="152" rx="53" ry="45" fill="url(#furW)"/>
+            <ellipse cx="110" cy="160" rx="34" ry="30" fill="#fffdf7" opacity=".7"/>
+            <ellipse cx="83" cy="192" rx="17" ry="12" fill="url(#furB)"/>
+            <ellipse cx="137" cy="192" rx="17" ry="12" fill="url(#furB)"/>
+            <g id="acc-scarf" class="acc"><path d="M74 116 q36 16 72 0 l-4 14 q-32 13 -64 0 Z" fill="#ff7bac"/><rect x="128" y="122" width="12" height="26" rx="5" fill="#e0568a"/></g>
+          </g>
+          <g id="bamboo"><rect x="150" y="118" width="7" height="46" rx="3" fill="url(#bamG)" transform="rotate(14 153 141)"/><path d="M156 122 q16 -8 22 2 q-14 6 -22 -2Z" fill="#7fd67f"/><path d="M152 136 q-16 -6 -20 4 q12 6 20 -4Z" fill="#3fae6a"/></g>
+          <g id="pandaHead">
+            <circle cx="70" cy="48" r="17" fill="url(#furB)"/><circle cx="150" cy="48" r="17" fill="url(#furB)"/>
+            <circle cx="70" cy="48" r="8" fill="#3a423a"/><circle cx="150" cy="48" r="8" fill="#3a423a"/>
+            <circle cx="110" cy="88" r="47" fill="url(#furW)"/>
+            <ellipse cx="88" cy="86" rx="13" ry="17" fill="url(#furB)" transform="rotate(-14 88 86)"/>
+            <ellipse cx="132" cy="86" rx="13" ry="17" fill="url(#furB)" transform="rotate(14 132 86)"/>
+            <g id="eyesOpen">
+              <circle cx="88" cy="84" r="6.5" fill="#fffdf7"/><circle cx="132" cy="84" r="6.5" fill="#fffdf7"/>
+              <circle cx="89.5" cy="85" r="3.4" fill="#12160f"/><circle cx="130.5" cy="85" r="3.4" fill="#12160f"/>
+              <circle cx="90.6" cy="83.6" r="1.2" fill="#fff"/><circle cx="131.6" cy="83.6" r="1.2" fill="#fff"/>
+            </g>
+            <g id="eyesHappy"><path d="M80 85 q8 -9 16 0" stroke="#12160f" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M124 85 q8 -9 16 0" stroke="#12160f" stroke-width="3.4" fill="none" stroke-linecap="round"/></g>
+            <g id="eyesSad"><circle cx="88" cy="87" r="5.5" fill="#fffdf7"/><circle cx="132" cy="87" r="5.5" fill="#fffdf7"/><circle cx="88" cy="89" r="2.8" fill="#12160f"/><circle cx="132" cy="89" r="2.8" fill="#12160f"/><path d="M80 76 q8 4 15 1" stroke="#12160f" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M140 76 q-8 4 -15 1" stroke="#12160f" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>
+            <g id="eyesSleep"><path d="M80 86 q8 5 16 0" stroke="#12160f" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M124 86 q8 5 16 0" stroke="#12160f" stroke-width="3.2" fill="none" stroke-linecap="round"/></g>
+            <g id="eyelids"><rect x="80" y="77" width="17" height="14" rx="6" fill="url(#furW)"/><rect x="123" y="77" width="17" height="14" rx="6" fill="url(#furW)"/></g>
+            <circle cx="76" cy="99" r="6.5" fill="#ff7bac" opacity=".32"/><circle cx="144" cy="99" r="6.5" fill="#ff7bac" opacity=".32"/>
+            <path d="M104 97 q6 5 12 0 q-6 9 -12 0Z" fill="#12160f"/>
+            <path id="mouthSmile" d="M100 105 q10 9 20 0" stroke="#12160f" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+            <path id="mouthFrown" d="M100 112 q10 -8 20 0" stroke="#12160f" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+            <ellipse id="mouthEat" cx="110" cy="108" rx="7" ry="5.5" fill="#5a2a2a"/>
+            <circle id="tear" cx="136" cy="95" r="3.2" fill="#4cc3ff"/>
+            <g id="acc-glasses" class="acc"><circle cx="88" cy="84" r="12" fill="none" stroke="#0d1117" stroke-width="3.4"/><circle cx="132" cy="84" r="12" fill="none" stroke="#0d1117" stroke-width="3.4"/><path d="M100 84 h20" stroke="#0d1117" stroke-width="3.4"/><path d="M76 82 l-12 -4M144 82 l12 -4" stroke="#0d1117" stroke-width="3.4"/></g>
+            <g id="acc-bow" class="acc"><path d="M150 40 l-16 -9 v18 Z" fill="#ff7bac"/><path d="M150 40 l16 -9 v18 Z" fill="#ff7bac"/><circle cx="150" cy="40" r="5.5" fill="#e0568a"/></g>
+            <g id="acc-hat" class="acc"><rect x="84" y="30" width="52" height="10" rx="4" fill="#12160f"/><rect x="93" y="4" width="34" height="30" rx="5" fill="#12160f"/><rect x="93" y="24" width="34" height="7" fill="#ff7bac"/></g>
+            <g id="acc-crown" class="acc"><path d="M88 34 L95 15 L104 28 L110 9 L116 28 L125 15 L132 34 Z" fill="url(#goldG)" stroke="#f0b429" stroke-width="2"/><circle cx="110" cy="26" r="3.4" fill="#ff5d5d"/><circle cx="97" cy="29" r="2.6" fill="#4cc3ff"/><circle cx="123" cy="29" r="2.6" fill="#3fae6a"/></g>
+          </g>
+        </g>
+        </g>
+      </svg>
+    </div>
+    <div id="stats">
+      <div class="stat">😊 Настроение <span class="bar" id="bMood"><i></i></span></div>
+      <div class="stat">⚡ Энергия <span class="bar" id="bEnergy"><i></i></span></div>
+      <div class="stat">🎋 Сытость <span class="bar" id="bSat"><i></i></span></div>
+    </div>
+    <div id="dock">
+      <button class="dockbtn primary" id="actGrade"><span class="ic">📚</span><span>Оценка</span></button>
+      <button class="dockbtn" id="actFeed"><span class="ic">🍎</span><span>Покормить</span></button>
+      <button class="dockbtn" id="actPet"><span class="ic">🤗</span><span>Погладить</span></button>
+      <button class="dockbtn" id="actPlay"><span class="ic">🎾</span><span>Играть</span></button>
+      <button class="dockbtn" id="actJournal"><span class="ic">📔</span><span>Дневник</span></button>
+      <button class="dockbtn" id="actShop"><span class="ic">🛍</span><span>Магазин</span></button>
+    </div>
+  </section>
+
+  <!-- JOURNAL -->
+  <section class="view" id="view-journal">
+    <div class="jhead">
+      <h1>📔 Дневник оценок</h1><span class="count" id="jCount"></span>
+      <button class="btn pink" id="jAdd">+ Оценка</button>
+      <button class="btn ghost sm" id="jExport">⬇ CSV</button>
+      <button class="btn ghost sm" id="jInfo">? Как это работает</button>
+    </div>
+    <div class="controls">
+      <input type="search" id="fSearch" placeholder="🔍 Поиск по предмету или сообщению…">
+      <select id="fSubject"><option value="">Все предметы</option></select>
+      <select id="fReaction"><option value="">Все реакции</option></select>
+      <select id="fSort">
+        <option value="new">Сначала новые</option><option value="old">Сначала старые</option>
+        <option value="gradeDesc">Оценка ↓</option><option value="gradeAsc">Оценка ↑</option>
+        <option value="subject">По предмету</option>
+      </select>
+    </div>
+    <div class="viewsrow" id="viewsRow"><span class="lbl">💾 Сохранённые виды:</span><button class="btn ghost sm" id="saveViewBtn">+ Сохранить текущий</button></div>
+    <div id="subjCards"></div>
+    <div class="hintline">↕ Перетаскивай карточки предметов, чтобы расставить их по-своему · клик по карточке — подробности</div>
+    <div id="bulkbar"><span id="bulkCount"></span><button class="btn danger sm" id="bulkDel">🗑 Удалить выбранные</button><button class="btn ghost sm" id="bulkClear">Отмена</button></div>
+    <div class="gtable" id="gradeRows"></div>
+  </section>
+
+  <!-- SHOP -->
+  <section class="view" id="view-shop">
+    <div class="jhead"><h1>🛍 Магазин нарядов</h1><span class="count">Одевай панду — она рада! 💛</span></div>
+    <div class="shopgrid" id="shopGrid"></div>
+  </section>
+</div>
+
+<!-- grade modal -->
+<div class="overlay" id="ovGrade"><div class="modal">
+  <h2>📚 Новая оценка</h2>
+  <label>Предмет</label><select id="gmSubject"></select>
+  <label>Оценка</label>
+  <div class="gradebtns" id="gmGrades">
+    <button data-g="2">2</button><button data-g="3">3</button><button data-g="4">4</button><button data-g="5" class="sel">5</button>
+  </div>
+  <div id="gmHint"></div>
+  <div class="row"><button class="btn" id="gmSave">Сохранить</button><button class="btn ghost" data-close>Отмена</button></div>
+</div></div>
+
+<!-- food modal -->
+<div class="overlay" id="ovFood"><div class="modal">
+  <h2>🍽 Чем угостить?</h2>
+  <div class="foodlist" id="foodList"></div>
+  <div class="row"><button class="btn ghost" data-close>Закрыть</button></div>
+</div></div>
+
+<!-- confirm modal -->
+<div class="overlay" id="ovConfirm"><div class="modal">
+  <h2 id="cfTitle"></h2><p id="cfText" style="font-size:14px;line-height:1.55;color:var(--muted);font-weight:600"></p>
+  <div class="row"><button class="btn danger" id="cfYes">Да</button><button class="btn ghost" data-close>Отмена</button></div>
+</div></div>
+
+<!-- save view modal -->
+<div class="overlay" id="ovView"><div class="modal">
+  <h2>💾 Сохранить вид</h2>
+  <label>Название</label><input type="text" id="vwName" placeholder="Например: Слабые предметы" maxlength="30">
+  <div class="row"><button class="btn" id="vwSave">Сохранить</button><button class="btn ghost" data-close>Отмена</button></div>
+</div></div>
+
+<!-- rename modal -->
+<div class="overlay" id="ovName"><div class="modal">
+  <h2>✏️ Имя питомца</h2>
+  <label>Как зовут твою панду?</label><input type="text" id="nmInput" maxlength="18">
+  <div class="row"><button class="btn" id="nmSave">Сохранить</button><button class="btn ghost" data-close>Отмена</button></div>
+</div></div>
+
+<!-- info modal -->
+<div class="overlay" id="ovInfo"><div class="modal info">
+  <h2>🧠 Фишка: личная норма</h2>
+  <p>Искорка реагирует не на саму оценку, а на то, <b>лучше или хуже обычного</b> ты учишься по каждому предмету. Первые 3 оценки по предмету она просто запоминает — строит твою личную норму.</p>
+  <div class="ex">📗 Информатика, норма <b>2.3</b> → получаешь <b>3</b> → Искорка прыгает от радости! 🚀</div>
+  <div class="ex">📘 География, норма <i>4.8</i> → получаешь <i>4</i> → Искорка грустит и поддерживает 💙</div>
+  <p>Так слабый ученик получает радость за тройку, а сильный — мотивацию не сдавать. Норма плавно догоняет реальные оценки (умное сглаживание).</p>
+  <div class="row"><button class="btn" data-close>Понятно!</button></div>
+</div></div>
+
+<!--ISKORKA-SYNC-->
+<div class="overlay" id="ovSync"><div class="modal">
+  <h2>☁️ Синхронизация</h2>
+  <div class="sybox" id="syStatus">Данные хранятся только на этом устройстве.</div>
+  <label>Код синхронизации (придумай свой, от 6 символов)</label>
+  <input type="text" id="syCode" maxlength="64" placeholder="например: panda-iskorka-2026" autocomplete="off" spellcheck="false">
+  <div class="syhint">Введи <b>один и тот же код</b> на сайте и в приложении — оценки, питомец и наряды станут общими. Код знают только твои устройства.</div>
+  <label>Адрес сервера</label>
+  <input type="text" id="syServer" placeholder="https://твой-сайт…" autocomplete="off" spellcheck="false">
+  <div class="syrow">
+    <button class="btn" id="syConnect">Подключить</button>
+    <button class="btn gold" id="syNow">Синхронизировать</button>
+  </div>
+  <div class="syrow">
+    <button class="btn gold" id="syQr">📲 QR для телефона</button>
+    <button class="btn ghost" id="syCopy">Скопировать код</button>
+    <button class="btn ghost" id="syOff">Отключиться</button>
+  </div>
+  <div class="symeta" id="syMeta"></div>
+  <div class="syhint">Без кода всё работает офлайн и сохраняется locally. С кодом — синхронизируется автоматически при каждом изменении.</div>
+  <div class="row"><button class="btn ghost" data-close>Закрыть</button></div>
+</div></div>
+
+<!--ISKORKA-MESH-->
+<div class="overlay" id="ovMesh"><div class="modal">
+  <h2>🏫 Подключение МЭШ</h2>
+  <div class="mbox" id="mStatus">МЭШ не подключён. Оценки можно вводить вручную кнопкой «📚 Оценка».</div>
+
+  <label>Код синхронизации (тот же, что в ☁️)</label>
+  <input type="text" id="mKey" maxlength="64" placeholder="например: panda-iskorka-2026" autocomplete="off" spellcheck="false">
+
+  <label>Токен МЭШ (auth_token)</label>
+  <input type="text" id="mToken" placeholder="вставь свой auth_token" autocomplete="off" spellcheck="false">
+  <ol class="msteps">
+    <li>Открой <code>school.mos.ru</code> и войди под аккаунтом <b>ученика</b>.</li>
+    <li>Нажми <code>F12</code> → вкладка <code>Application</code> → <code>Cookies</code> → <code>school.mos.ru</code>.</li>
+    <li>Найди строку <code>auth_token</code>, скопируй её значение и вставь сюда.</li>
+    <li>В приложении проще: кнопка «Войти через МЭШ» откроет официальный вход и заберёт токен сама.</li>
+  </ol>
+
+  <label>За какой период тянуть оценки</label>
+  <select id="mDays">
+    <option value="7">Неделя</option>
+    <option value="30" selected>Месяц</option>
+    <option value="90">Четверть</option>
+    <option value="365">Учебный год</option>
+  </select>
+
+  <label class="mtoggle"><input type="checkbox" id="mAuto" checked><span class="sw"></span>Автоимпорт каждые 15 минут</label>
+
+  <div class="mrow">
+    <button class="btn" id="mConnect">Подключить МЭШ</button>
+    <button class="btn gold" id="mPull">Забрать оценки сейчас</button>
+  </div>
+  <div class="mrow">
+    <button class="btn gold" id="mEasy">📲 Проще: по QR с телефона</button>
+    <button class="btn ghost" id="mLogin">Войти через МЭШ (приложение)</button>
+    <button class="btn ghost" id="mOff">Отключить</button>
+  </div>
+  <div class="mmeta" id="mMeta"></div>
+  <div class="syhint">Пароль от mos.ru Искорка никогда не спрашивает и не хранит. Токен лежит на твоём сервере и уходит только в МЭШ. Ручной ввод оценок работает всегда.</div>
+  <div class="row"><button class="btn ghost" data-close>Закрыть</button></div>
+</div></div>
+
+<!--ISKORKA-EASY-->
+<div class="overlay" id="ovQr"><div class="modal">
+  <h2>📲 Открыть на телефоне</h2>
+  <div class="qrwrap">
+    <div class="qrimg"><img id="qrImg" alt="QR-код"></div>
+    <div class="bigcode" id="qrCode">—</div>
+    <div class="linkline" id="qrLink"></div>
+  </div>
+  <ol class="qrsteps">
+    <li>Наведи камеру телефона на квадрат.</li>
+    <li>Нажми на ссылку — Искорка откроется уже с твоими оценками.</li>
+    <li>Ничего вводить не надо. Новые оценки появятся сами.</li>
+  </ol>
+  <div class="syhint" id="qrHint"></div>
+  <div class="syrow">
+    <button class="btn gold" id="qrMake">🎲 Придумать код за меня</button>
+    <button class="btn" id="qrCopy">Скопировать ссылку</button>
+  </div>
+  <div class="syrow">
+    <button class="btn ghost" id="qrPage">Большая страница с QR</button>
+    <button class="btn ghost" data-close>Закрыть</button>
+  </div>
+</div></div>
+
+<div id="drawer"><button class="close" id="drawerClose">✕</button><div id="drawerBody"></div></div>
+<div id="evoBanner"><div class="card"><div class="em" id="evoEm">👑</div><h2 id="evoTitle"></h2><p id="evoText"></p><button class="btn gold" id="evoOk">Ура! 🎉</button></div></div>
+<div id="toasts"></div>
+<div id="fx"></div>
+
+<script>
+'use strict';
+/* ================= utils ================= */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const fmtD=ts=>new Date(ts).toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
+const fmtDT=ts=>new Date(ts).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const today=()=>new Date().toDateString();
+
+/* ================= data ================= */
+const SUBJECTS=["Алгебра","Геометрия","Русский язык","Литература","География","История","Физика","Химия","Биология","Информатика","Английский язык"];
+const SCOLOR={"Алгебра":"#4cc3ff","Геометрия":"#2dd4bf","Русский язык":"#ff7bac","Литература":"#ffd166","География":"#3fae6a","История":"#ff9f43","Физика":"#a78bfa","Химия":"#a3e635","Биология":"#e879f9","Информатика":"#38bdf8","Английский язык":"#f87171"};
+const GCOLOR={5:"#3fae6a",4:"#4cc3ff",3:"#ffb020",2:"#ff5d5d"};
+const REACTIONS={
+  learn:{label:"Запоминаю",emoji:"📝"}, support:{label:"Прорыв!",emoji:"🚀"},
+  happy:{label:"Радуется",emoji:"🎉"}, neutral:{label:"Стабильно",emoji:"👍"},
+  sad:{label:"Грустит",emoji:"💙"}, concerned:{label:"Поддерживает",emoji:"🤗"}
+};
+const MESSAGES={
+  learn:["Запоминаю: {g} по «{s}». Строю твою личную норму! 📝","{g} по «{s}» — записал!Soon узнаю твой уровень 🐼","{g} по «{s}». Коплю статистику, скоро буду судить по-умному! 🧠"],
+  support:["ВАУ! {g} по «{s}»! Ты прыгнул выше себя! 🚀","Невероятно! {g} по «{s}» — личный рекорд! 🌟","{g} по «{s}»!! Я так горжусь тобой! 🎊"],
+  happy:["Отлично! {g} по «{s}» — лучше обычного! 🎉","Молодец! {g} по «{s}» — растёшь! 📈","Здорово! {g} по «{s}», а обычно пониже! 💪"],
+  neutral:["{g} по «{s}» — как всегда, стабильно 👍","{g} по «{s}». Ровно идём! 👌","Принято: {g} по «{s}». Так держать! 🙂"],
+  sad:["Хм, {g} по «{s}»… Обычно у тебя лучше. Бывает! 💙","{g} по «{s}» — чуть ниже нормы. Не переживай, я рядом 🤗","{g} по «{s}». Зато в следующий раз получится! 💫"],
+  concerned:["{g} по «{s}» — тяжело? Я рядом. Разберёмся вместе 🤗","{g} по «{s}». Ошибки — это ступеньки вверх. Я с тобой! 💙","{g} по «{s}». Не сдавайся, я тебя не брошу! 🌱"]
+};
+const STAGES=[{xp:0,name:"Детёныш",emoji:"🐣",scale:.74},{xp:250,name:"Подросток",emoji:"🌿",scale:.86},{xp:800,name:"Взрослый",emoji:"🎋",scale:1},{xp:2000,name:"Мастер",emoji:"⭐",scale:1.06},{xp:5000,name:"Легенда",emoji:"👑",scale:1.12}];
+const ITEMS={
+  bow:{name:"Бант",emoji:"🎀",price:60,desc:"Милый бант на ушко"},
+  glasses:{name:"Очки",emoji:"🕶",price:80,desc:"Для умного вида"},
+  hat:{name:"Шляпа",emoji:"🎩",price:100,desc:"Джентльмен-панда"},
+  scarf:{name:"Шарф",emoji:"🧣",price:120,desc:"Тёплый и уютный"},
+  crown:{name:"Корона",emoji:"👑",price:500,desc:"Для настоящей легенды"}
+};
+const FOODS={
+  apple:{name:"Яблоко",emoji:"🍎",price:5,desc:"+20 сытость · +5 настроение",sat:20,mood:5,energy:0},
+  bamboo:{name:"Бамбук",emoji:"🎋",price:8,desc:"+30 сытость · +8 настроение · любимое!",sat:30,mood:8,energy:0},
+  cake:{name:"Тортик",emoji:"🍰",price:20,desc:"+50 сытость · +15 настроение · +10 энергия",sat:50,mood:15,energy:10}
+};
+const PLAY_MSGS=["Ура! Мячик! 🎾","Ещё ещё! Я люблю играть! 🤸","Поймал! Смотри как я умею! ⚡"];
+const PET_MSGS=["Муррр… то есть, привет! 🤗","Как приятно! Погладь ещё! 💛","Я таю от нежности… 🥰"];
+
+/* ================= engine ================= */
+function reactionFor(g,avg,count,subject){
+  const pick=k=>rnd(MESSAGES[k]).replace("{g}",g).replace("{s}",subject);
+  if(count<3) return {key:"learn",anim:"idle",mood:5,xp:g*10,coins:g*2,msg:pick("learn")};
+  const d=g-avg;
+  if(d>=1)   return {key:"support",anim:"happy",mood:25,xp:Math.round(g*15*1.5),coins:g*3,msg:pick("support")};
+  if(d>=0.3) return {key:"happy",anim:"happy",mood:15,xp:g*12,coins:g*2,msg:pick("happy")};
+  if(Math.abs(d)<0.3) return {key:"neutral",anim:"idle",mood:5,xp:g*10,coins:g*2,msg:pick("neutral")};
+  if(d>=-1)  return {key:"sad",anim:"sad",mood:-6,xp:g*8,coins:g,msg:pick("sad")};
+  return {key:"concerned",anim:"sad",mood:-10,xp:g*5,coins:g,msg:pick("concerned")};
+}
+function nextNorm(avg,count,g){return count<3?(avg*count+g)/(count+1):avg*0.7+g*0.3;}
+function normBefore(subject,ts,grades,excludeId){
+  let avg=0,count=0;
+  grades.filter(g=>g.subject===subject&&g.id!==excludeId&&g.ts<ts).sort((a,b)=>a.ts-b.ts)
+    .forEach(g=>{avg=nextNorm(avg,count,g.grade);count++;});
+  return {avg,count};
+}
+function computeProfiles(grades){
+  const map={};
+  [...grades].sort((a,b)=>a.ts-b.ts).forEach(g=>{
+    const p=map[g.subject]||(map[g.subject]={avg:0,count:0,trend:"stable",last:[]});
+    const before=p.avg;
+    p.avg=nextNorm(p.avg,p.count,g.grade); p.count++;
+    p.trend=p.avg>before+0.1?"up":p.avg<before-0.1?"down":"stable";
+    p.last.push(g.grade); if(p.last.length>10)p.last.shift();
+  });
+  for(const k in map)map[k].avg=Math.round(map[k].avg*100)/100;
+  return map;
+}
+const stageFor=xp=>{let i=0;STAGES.forEach((s,j)=>{if(xp>=s.xp)i=j;});return i;};
+
+/* ================= state ================= */
+const KEY="iskorka_v1";
+let state, currentView="pet", filter={q:"",subject:"",reaction:"",sort:"new"}, selected=new Set(), activeViewId=null;
+function freshPet(){return {name:"Искорка",xp:0,coins:50,mood:82,energy:78,satiety:72,streak:0,lastClaim:null,lastSeen:Date.now()};}
+function buildSeed(){
+  const now=Date.now(),day=864e5;
+  const plan=[["Информатика",2,12],["Информатика",3,9],["Информатика",2,5],["География",5,11],["География",5,8],["География",4,4],["География",5,1],["Алгебра",4,10],["Алгебра",4,7],["Алгебра",3,3],["Алгебра",4,.4],["Русский язык",3,9],["Русский язык",4,6],["Русский язык",4,2],["Английский язык",5,8],["Английский язык",4,5],["Английский язык",5,2],["История",4,7],["История",5,3],["Физика",3,6],["Физика",3,4],["Физика",4,1],["Биология",5,5],["Биология",4,1],["Литература",4,4],["Химия",3,2]];
+  const grades=[];let xp=0,coins=0;
+  plan.map(([s,g,d])=>({s,g,ts:now-d*day})).sort((a,b)=>a.ts-b.ts).forEach(it=>{
+    const nb=normBefore(it.s,it.ts,grades), r=reactionFor(it.g,nb.avg,nb.count,it.s);
+    grades.push({id:uid(),subject:it.s,grade:it.g,ts:it.ts,reaction:r.key,message:r.msg,xp:r.xp,coins:r.coins,moodDelta:r.mood});
+    xp+=r.xp;coins+=r.coins;
+  });
+  return {grades,xp,coins};
+}
+function seedState(){
+  const s=buildSeed();
+  return {pet:Object.assign(freshPet(),{xp:s.xp,coins:50+s.coins,streak:3,lastClaim:new Date(Date.now()-864e5).toDateString()}),
+    grades:s.grades,inventory:{},views:[],subjectOrder:[...SUBJECTS],settings:{sound:true},meta:{seeded:true}};
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function load(){
+  try{const raw=localStorage.getItem(KEY);if(raw){const s=JSON.parse(raw);if(s&&s.pet&&Array.isArray(s.grades)){
+    s.inventory=s.inventory||{};s.views=s.views||[];s.subjectOrder=s.subjectOrder||[...SUBJECTS];s.settings=Object.assign({sound:true},s.settings);
+    SUBJECTS.forEach(x=>{if(!s.subjectOrder.includes(x))s.subjectOrder.push(x);});
+    return s;}}}catch(e){}
+  return {pet:freshPet(),grades:[],inventory:{},views:[],subjectOrder:[...SUBJECTS],settings:{sound:true},meta:{fresh:true}};
+}
+function snapshot(){return JSON.parse(JSON.stringify({pet:state.pet,grades:state.grades,inventory:state.inventory}));}
+function restore(snap){state.pet=snap.pet;state.grades=snap.grades;state.inventory=snap.inventory;state.profiles=computeProfiles(state.grades);save();renderAll();}
+function recompute(){state.profiles=computeProfiles(state.grades);}
+
+/* ================= sound ================= */
+let AC=null,master=null;
+function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();master=AC.createGain();master.gain.value=.45;master.connect(AC.destination);}if(AC.state==="suspended")AC.resume();return AC;}
+function tone(f,t,d,type,v){const c=ac();if(!c)return;const o=c.createOscillator(),g=c.createGain();o.type=type||"sine";o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.25,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.05);}
+function noise(t,d,v){const c=ac();if(!c)return;const n=c.sampleRate*d,b=c.createBuffer(1,n,c.sampleRate),ch=b.getChannelData(0);for(let i=0;i<n;i++)ch[i]=(Math.random()*2-1)*(1-i/n);const s=c.createBufferSource();s.buffer=b;const f=c.createBiquadFilter();f.type="bandpass";f.frequency.value=900;const g=c.createGain();g.gain.value=v||.3;s.connect(f);f.connect(g);g.connect(master);s.start(t);}
+function play(name){
+  if(!state.settings.sound)return;
+  try{const c=ac();if(!c)return;const t=c.currentTime;
+    if(name==="happy")[523,659,784].forEach((f,i)=>tone(f,t+i*.09,.28,"sine",.22));
+    else if(name==="support")[523,659,784,1047].forEach((f,i)=>tone(f,t+i*.1,.34,"triangle",.24));
+    else if(name==="sad"){tone(440,t,.3,"sine",.18);tone(349,t+.18,.4,"sine",.16);}
+    else if(name==="neutral")tone(660,t,.14,"sine",.14);
+    else if(name==="eat"){noise(t,.12,.3);noise(t+.16,.12,.25);}
+    else if(name==="purr"){for(let i=0;i<5;i++)tone(120+i*4,t+i*.07,.12,"sine",.12);}
+    else if(name==="coin"){tone(1319,t,.1,"square",.12);tone(1760,t+.08,.16,"square",.1);}
+    else if(name==="buy"){tone(880,t,.1,"square",.14);tone(1175,t+.1,.18,"square",.12);}
+    else if(name==="evolve")[523,659,784,1047,1319].forEach((f,i)=>tone(f,t+i*.12,.5,"triangle",.22));
+    else if(name==="click")tone(880,t,.05,"sine",.07);
+  }catch(e){}
+}
+
+/* ================= fx ================= */
+const FX_COLORS=["#3fae6a","#ff7bac","#ffd166","#4cc3ff","#7fd67f","#ffb020","#a78bfa"];
+function confetti(n){const L=$("#fx");for(let i=0;i<n;i++){const p=document.createElement("i");p.className="confetti";p.style.left=(50+(Math.random()*36-18))+"%";p.style.top="42%";p.style.background=FX_COLORS[i%FX_COLORS.length];p.style.setProperty("--dx",((Math.random()*2-1)*280)+"px");p.style.setProperty("--dy",(-(Math.random()*200+80))+"px");p.style.setProperty("--r",((Math.random()*720-360))+"deg");p.style.animationDelay=(Math.random()*.15)+"s";L.appendChild(p);setTimeout(()=>p.remove(),1700);}}
+function floater(text,color){const L=$("#fx"),w=$("#pandaWrap").getBoundingClientRect();const f=document.createElement("span");f.className="floater";f.textContent=text;f.style.color=color||"#ffd166";f.style.left=(w.left+w.width/2+(Math.random()*80-40))+"px";f.style.top=(w.top+w.height*.35)+"px";L.appendChild(f);setTimeout(()=>f.remove(),1400);}
+function burst(emoji,n){const L=$("#fx"),w=$("#pandaWrap").getBoundingClientRect();for(let i=0;i<n;i++){const f=document.createElement("span");f.className="floater";f.textContent=emoji;f.style.left=(w.left+w.width/2+(Math.random()*120-60))+"px";f.style.top=(w.top+w.height*.4+(Math.random()*40-20))+"px";f.style.animationDelay=(i*.08)+"s";L.appendChild(f);setTimeout(()=>f.remove(),1600);}}
+
+/* ================= pet render ================= */
+let stateTimer=null,sayTimer=null;
+function setPetState(s,dur){const w=$("#pandaWrap");w.className="s-"+s+(stageFor(state.pet.xp)===4?" legend":"");clearTimeout(stateTimer);if(dur)stateTimer=setTimeout(()=>setPetState(idleState()),dur);}
+function idleState(){return state.pet.energy<28?"sleep":"idle";}
+function say(text){const b=$("#bubble");b.textContent=text;b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop");clearTimeout(sayTimer);sayTimer=setTimeout(()=>{b.textContent="Что делаем дальше? 🐼";},4200);}
+function applyPet(){
+  const p=state.pet,si=stageFor(p.xp),st=STAGES[si];
+  $("#pandaWrap").style.setProperty("--pscale",st.scale);
+  $("#pandaWrap").classList.toggle("legend",si===4);
+  $("#stageChip").textContent=st.emoji+" "+st.name;
+  $("#petNameBtn").textContent=p.name;
+  $("#xpChip").firstChild.textContent="⭐ "+p.xp+" ";
+  const next=STAGES[si+1];const pct=next?clamp((p.xp-st.xp)/(next.xp-st.xp)*100,0,100):100;
+  $("#xpBar").style.width=pct+"%";
+  $("#coinChip").textContent="💰 "+p.coins;
+  $("#bMood i").style.width=Math.round(p.mood)+"%";
+  $("#bEnergy i").style.width=Math.round(p.energy)+"%";
+  $("#bSat i").style.width=Math.round(p.satiety)+"%";
+  const claimable=p.lastClaim!==today();
+  const dc=$("#dailyChip");dc.classList.toggle("done",!claimable);
+  dc.textContent=claimable?"🎁 Бонус +25":"🔥 Серия "+p.streak;
+  // accessories
+  const eq=k=>state.inventory[k]&&state.inventory[k].equipped;
+  ["bow","glasses","hat","scarf","crown"].forEach(k=>{const el=$("#acc-"+k);if(el)el.classList.toggle("on",!!eq(k)||(k==="crown"&&si===4)||(k==="scarf"&&si>=2&&!eq("scarf")&&state.inventory.scarf));});
+  $("#soundBtn").textContent=state.settings.sound?"🔊":"🔇";
+  $("#soundBtn").classList.toggle("off",!state.settings.sound);
+}
+function checkEvolution(before){
+  const a=stageFor(before),b=stageFor(state.pet.xp);
+  if(b>a){const st=STAGES[b];$("#evoEm").textContent=st.emoji;$("#evoTitle").textContent="Эволюция! "+st.name+"!";$("#evoText").textContent=state.pet.name+" растёт благодаря твоим стараниям! 🎉";$("#evoBanner").classList.add("open");confetti(90);play("evolve");say("Я эволюционировал! Теперь я "+st.name+"! ✨");}
+}
+function applyDecay(){const p=state.pet,h=(Date.now()-p.lastSeen)/36e5;if(h>.02){p.mood=clamp(p.mood-h*1.2,20,100);p.energy=clamp(p.energy-h*.8,20,100);p.satiety=clamp(p.satiety-h*1.6,20,100);}p.lastSeen=Date.now();}
+function touch(){state.pet.lastSeen=Date.now();}
+
+/* ================= views ================= */
+function switchView(v){currentView=v;$$(".view").forEach(x=>x.classList.remove("active"));$("#view-"+v).classList.add("active");$$(".tabs button").forEach(b=>b.classList.toggle("active",b.dataset.view===v));if(v==="journal")renderJournal();if(v==="shop")renderShop();window.scrollTo({top:0,behavior:"smooth"});}
+function renderAll(){applyPet();if(currentView==="journal")renderJournal();if(currentView==="shop")renderShop();}
+
+/* ================= journal ================= */
+function sparkline(vals,color){if(!vals.length)return "";const w=150,h=30,min=1.5,max=5.5;const pts=vals.map((v,i)=>{const x=vals.length===1?w/2:i/(vals.length-1)*(w-8)+4;const y=h-4-(v-min)/(max-min)*(h-8);return x.toFixed(1)+","+y.toFixed(1);}).join(" ");return '<svg class="spark" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none"><polyline points="'+pts+'" fill="none" stroke="'+color+'" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+vals.map((v,i)=>{const x=vals.length===1?w/2:i/(vals.length-1)*(w-8)+4;const y=h-4-(v-min)/(max-min)*(h-8);return '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="2.4" fill="'+color+'"/>';}).join("")+'</svg>';}
+function filteredGrades(){
+  const q=filter.q.toLowerCase();
+  let list=state.grades.filter(g=>(!filter.subject||g.subject===filter.subject)&&(!filter.reaction||g.reaction===filter.reaction)&&(!q||g.subject.toLowerCase().includes(q)||g.message.toLowerCase().includes(q)));
+  const s=filter.sort;
+  list.sort((a,b)=>s==="new"?b.ts-a.ts:s==="old"?a.ts-b.ts:s==="gradeDesc"?b.grade-a.grade||b.ts-a.ts:s==="gradeAsc"?a.grade-b.grade||b.ts-a.ts:a.subject.localeCompare(b.subject,"ru")||b.ts-a.ts);
+  return list;
+}
+function renderJournal(){
+  $("#jCount").textContent=state.grades.length+" записей";
+  // subject cards
+  const cards=$("#subjCards");cards.innerHTML="";
+  state.subjectOrder.forEach(s=>{
+    const p=state.profiles[s],col=SCOLOR[s];
+    const d=document.createElement("div");d.className="scard";d.style.setProperty("--sc",col);d.draggable=true;d.dataset.subject=s;
+    const trend=p?(p.trend==="up"?"📈":p.trend==="down"?"📉":"➡️"):"";
+    d.innerHTML='<span class="trend">'+trend+'</span><h3><span class="dot"></span>'+esc(s)+'</h3><div class="norm">'+(p?p.avg.toFixed(2):"—")+'</div><div class="meta">'+(p?p.count+" оценок":"нет оценок")+' · личная норма</div>'+sparkline(p?p.last:[],col);
+    cards.appendChild(d);
+  });
+  // saved views
+  const vr=$("#viewsRow");vr.querySelectorAll(".vchip").forEach(x=>x.remove());
+  state.views.forEach(v=>{const c=document.createElement("span");c.className="vchip"+(activeViewId===v.id?" active":"");c.draggable=true;c.dataset.vid=v.id;c.innerHTML='📌 '+esc(v.name)+' <button data-vdel="'+v.id+'" title="Удалить вид">✕</button>';vr.insertBefore(c,$("#saveViewBtn"));});
+  // rows
+  const list=filteredGrades(),wrap=$("#gradeRows");wrap.innerHTML="";
+  if(!list.length){wrap.innerHTML='<div class="empty"><div class="big">🐼</div><p>Пока пусто. Добавь первую оценку или включи демо-данные!</p><button class="btn pink" id="emptyAdd">+ Добавить оценку</button> <button class="btn ghost" id="emptyDemo">🎬 Демо-данные</button></div>';
+    $("#emptyAdd").onclick=()=>openGrade();$("#emptyDemo").onclick=doDemo;}
+  list.forEach(g=>{
+    const r=REACTIONS[g.reaction]||REACTIONS.neutral;
+    const row=document.createElement("div");row.className="grow"+(selected.has(g.id)?" selected":"");row.dataset.id=g.id;
+    row.innerHTML='<label class="chk"><input type="checkbox" data-sel="'+g.id+'"'+(selected.has(g.id)?" checked":"")+'><span></span></label>'
+      +'<span class="gdate">'+fmtD(g.ts)+'</span>'
+      +'<span class="gsub" style="--sc:'+SCOLOR[g.subject]+'">'+esc(g.subject)+'</span>'
+      +'<span class="ggrade" style="--gc:'+GCOLOR[g.grade]+'">'+g.grade+'</span>'
+      +'<span class="greact r-'+g.reaction+'">'+r.emoji+' '+r.label+'</span>'
+      +'<span class="gmsg">'+esc(g.message)+'</span>'
+      +'<span class="greward">+'+g.xp+' XP · +'+g.coins+'💰</span>'
+      +'<span class="gact"><button data-edit="'+g.id+'" title="Изменить">✏️</button><button data-del="'+g.id+'" title="Удалить">🗑</button></span>';
+    wrap.appendChild(row);
+  });
+  updateBulk();
+}
+function updateBulk(){const n=selected.size;$("#bulkbar").classList.toggle("on",n>0);$("#bulkCount").textContent="Выбрано: "+n;}
+
+/* ================= shop ================= */
+function renderShop(){
+  const grid=$("#shopGrid");grid.innerHTML="";
+  Object.entries(ITEMS).forEach(([k,it])=>{
+    const inv=state.inventory[k],owned=inv&&inv.owned,eq=inv&&inv.equipped;
+    const d=document.createElement("div");d.className="item"+(owned?" owned":"")+(eq?" equipped":"");
+    d.innerHTML='<div class="preview">'+it.emoji+'</div><h3>'+it.name+'</h3><div class="desc">'+it.desc+'</div><div class="price">'+(owned?(eq?"✓ Надето":"В наличии"):it.price+" 💰")+'</div><button class="btn '+(owned?(eq?"ghost":"gold"):"")+'" data-item="'+k+'">'+(owned?(eq?"Снять":"Надеть"):"Купить")+'</button>';
+    grid.appendChild(d);
+  });
+}
+
+/* ================= overlays ================= */
+function openOv(id){$(id).classList.add("open");}
+function closeOv(el){el.classList.remove("open");}
+function closeAllOv(){$$(".overlay.open").forEach(o=>o.classList.remove("open"));closeDrawer();}
+function openDrawer(html){$("#drawerBody").innerHTML=html;$("#drawer").classList.add("open");}
+function closeDrawer(){$("#drawer").classList.remove("open");}
+let confirmCb=null;
+function showConfirm(title,text,cb){$("#cfTitle").textContent=title;$("#cfText").textContent=text;confirmCb=cb;openOv("#ovConfirm");}
+function toast(msg,undo){const t=document.createElement("div");t.className="toast";t.innerHTML="<span>"+esc(msg)+"</span>";if(undo){const b=document.createElement("button");b.textContent="Отменить";b.onclick=()=>{undo();t.remove();};t.appendChild(b);}$("#toasts").appendChild(t);setTimeout(()=>{t.style.opacity="0";t.style.transition="opacity .4s";setTimeout(()=>t.remove(),400);},undo?7000:3500);}
+
+/* ================= actions ================= */
+function addGrade(subject,grade){
+  const before=state.pet.xp, now=Date.now();
+  const nb=normBefore(subject,now,state.grades), r=reactionFor(grade,nb.avg,nb.count,subject);
+  state.grades.push({id:uid(),subject,grade,ts:now,reaction:r.key,message:r.msg,xp:r.xp,coins:r.coins,moodDelta:r.mood});
+  state.pet.xp+=r.xp;state.pet.coins+=r.coins;state.pet.mood=clamp(state.pet.mood+r.mood,20,100);
+  touch();recompute();save();
+  switchView("pet");setPetState(r.anim,3600);say(r.msg);
+  floater("+"+r.xp+" XP","#7fd67f");floater("+"+r.coins+" 💰","#ffd166");
+  if(r.key==="support"){confetti(70);burst("🌟",6);play("support");}
+  else if(r.key==="happy"){burst("✨",5);play("happy");}
+  else if(r.key==="sad"||r.key==="concerned"){play("sad");}
+  else play("neutral");
+  checkEvolution(before);applyPet();
+}
+function feed(k){
+  const f=FOODS[k];
+  if(state.pet.coins<f.price){toast("Не хватает монеток… Добавь оценку! 💸");setPetState("sad",2500);say("Монеток не хватает… Заработай оценкой! 💸");play("sad");return;}
+  state.pet.coins-=f.price;state.pet.satiety=clamp(state.pet.satiety+f.sat,0,100);state.pet.mood=clamp(state.pet.mood+f.mood,0,100);state.pet.energy=clamp(state.pet.energy+f.energy,0,100);
+  touch();save();closeAllOv();switchView("pet");setPetState("eat",2600);say("Ням-ням! "+f.emoji+" "+f.name+" — вкусно! Спасибо! 😋");play("eat");floater("+"+f.sat+" 🎋","#7fd67f");applyPet();
+}
+function petAction(){state.pet.mood=clamp(state.pet.mood+8,0,100);touch();save();setPetState("love",2400);say(rnd(PET_MSGS));burst("💛",6);play("purr");applyPet();}
+function playAction(){
+  if(state.pet.energy<10){setPetState("sleep",2500);say("Я устал… Давай отдохнём и поедим 🥱");play("sad");return;}
+  const before=state.pet.xp;
+  state.pet.energy=clamp(state.pet.energy-10,0,100);state.pet.mood=clamp(state.pet.mood+12,0,100);state.pet.xp+=15;
+  touch();save();setPetState("happy",2600);say(rnd(PLAY_MSGS));burst("🎾",4);floater("+15 XP","#7fd67f");play("happy");checkEvolution(before);applyPet();
+}
+function claimDaily(){
+  if(state.pet.lastClaim===today())return;
+  const yest=new Date(Date.now()-864e5).toDateString();
+  state.pet.streak=(state.pet.lastClaim===yest)?state.pet.streak+1:1;
+  state.pet.lastClaim=today();state.pet.coins+=25;touch();save();
+  confetti(30);floater("+25 💰","#ffd166");play("coin");say("Ежедневный бонус! +25 монеток 💰 Серия: "+state.pet.streak+" 🔥");applyPet();
+}
+function buyItem(k){
+  const it=ITEMS[k],inv=state.inventory[k];
+  if(inv&&inv.owned){inv.equipped=!inv.equipped;play("click");toast(inv.equipped?it.emoji+" "+it.name+" надето!":"Снято: "+it.name);}
+  else{if(state.pet.coins<it.price){toast("Не хватает монеток для «"+it.name+"» 💸");play("sad");return;}
+    state.pet.coins-=it.price;state.inventory[k]={owned:true,equipped:true};play("buy");confetti(24);toast(it.emoji+" "+it.name+" куплено и надето!");}
+  touch();save();applyPet();renderShop();
+}
+function deleteGrades(ids){
+  const snap=snapshot();
+  let dx=0,dc=0;
+  state.grades=state.grades.filter(g=>{if(ids.includes(g.id)){dx+=g.xp;dc+=g.coins;return false;}return true;});
+  state.pet.xp=Math.max(0,state.pet.xp-dx);state.pet.coins=Math.max(0,state.pet.coins-dc);
+  ids.forEach(id=>selected.delete(id));
+  recompute();save();renderAll();
+  toast("Удалено записей: "+ids.length,()=>{restore(snap);toast("Восстановлено ✓");});
+}
+function editGrade(id,subject,grade,ts){
+  const g=state.grades.find(x=>x.id===id);if(!g)return;
+  const oldXp=g.xp,oldCoins=g.coins;
+  const nb=normBefore(subject,ts,state.grades,id),r=reactionFor(grade,nb.avg,nb.count,subject);
+  Object.assign(g,{subject,grade,ts,reaction:r.key,message:r.msg,xp:r.xp,coins:r.coins,moodDelta:r.mood});
+  state.pet.xp=Math.max(0,state.pet.xp-oldXp+r.xp);state.pet.coins=Math.max(0,state.pet.coins-oldCoins+r.coins);
+  recompute();save();renderAll();toast("Оценка обновлена ✓");play("click");
+}
+function doDemo(){
+  showConfirm("🎬 Демо-данные","Заполнить дневник готовой историей оценок для показа на защите? Текущие записи будут заменены (можно отменить).",()=>{
+    const snap=snapshot();const s=buildSeed();
+    state.grades=s.grades;state.pet.xp=s.xp;state.pet.coins=50+s.coins;state.pet.mood=84;
+    recompute();save();closeAllOv();switchView("pet");setPetState("happy",3000);say("Вау! Столько оценок! Смотри, как я реагирую! 🚀");confetti(50);play("support");renderAll();
+    toast("Демо-данные загружены 🎬",()=>{restore(snap);toast("Возвращено ✓");});
+  });
+}
+function doReset(){
+  showConfirm("↺ Начать заново","Сбросить питомца и дневник к началу? Наряды и виды тоже сбросятся. Можно отменить.",()=>{
+    const snap=snapshot();
+    state.pet=freshPet();state.grades=[];state.inventory={};state.views=[];selected.clear();
+    recompute();save();closeAllOv();switchView("pet");setPetState("idle");say("Привет! Начнём сначала! 🐣");renderAll();
+    toast("Всё сброшено",()=>{restore(snap);toast("Возвращено ✓");});
+  });
+}
+function exportCSV(){
+  const rows=[["Дата","Предмет","Оценка","Реакция","Сообщение","XP","Монеты"]];
+  [...state.grades].sort((a,b)=>a.ts-b.ts).forEach(g=>rows.push([new Date(g.ts).toLocaleString("ru-RU"),g.subject,g.grade,(REACTIONS[g.reaction]||{}).label||"",g.message,g.xp,g.coins]));
+  const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(";")).join("\n");
+  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="iskorka_dnevnik.csv";a.click();URL.revokeObjectURL(a.href);
+  toast("CSV выгружен ⬇");play("coin");
+}
+
+/* ================= grade modal ================= */
+let gmGrade=5;
+function openGrade(subject){
+  const sel=$("#gmSubject");sel.innerHTML=SUBJECTS.map(s=>'<option'+(s===subject?' selected':'')+'>'+esc(s)+'</option>').join("");
+  gmGrade=subject?5:5;$$("#gmGrades button").forEach(b=>b.classList.toggle("sel",+b.dataset.g===gmGrade));
+  updateGmHint();openOv("#ovGrade");
+}
+function updateGmHint(){
+  const s=$("#gmSubject").value,p=state.profiles[s];
+  $("#gmHint").innerHTML=p&&p.count>=3?("🧠 Личная норма по «"+esc(s)+"»: <b style='color:"+SCOLOR[s]+"'>"+p.avg.toFixed(2)+"</b> · "+p.count+" оценок. Я сравню оценку с ней!"):"📝 Первые 3 оценки по «"+esc(s)+"» я просто запоминаю — строю твою личную норму.";
+}
+
+/* ================= drawers ================= */
+function openSubject(s){
+  const p=state.profiles[s],col=SCOLOR[s];
+  const list=state.grades.filter(g=>g.subject===s).sort((a,b)=>b.ts-a.ts);
+  let html="<h2 style='color:"+col+"'>"+esc(s)+"</h2><div class='sub'>Личная норма и история предмета</div>";
+  html+="<div class='dstat'><span class='chip' style='color:"+col+"'>🧠 Норма: "+(p?p.avg.toFixed(2):"—")+"</span><span class='chip'>🔢 "+(p?p.count:0)+" оценок</span><span class='chip'>"+(p?(p.trend==="up"?"📈 растёт":p.trend==="down"?"📉 падает":"➡️ стабильно"):"")+"</span></div>";
+  html+='<svg class="bigchart" viewBox="0 0 360 120" preserveAspectRatio="none">'+(p&&p.last.length?('<polyline points="'+p.last.map((v,i)=>{const x=p.last.length===1?180:i/(p.last.length-1)*340+10;const y=110-(v-1.5)/4*95;return x.toFixed(1)+","+y.toFixed(1);}).join(" ")+'" fill="none" stroke="'+col+'" stroke-width="3"/>'):"")+'</svg>';
+  html+="<button class='btn pink' style='width:100%' id='dsAdd'>+ Оценка по предмету</button><div class='dlist'>";
+  list.forEach(g=>{const r=REACTIONS[g.reaction]||REACTIONS.neutral;html+="<div class='drow'><span class='ggrade' style='--gc:"+GCOLOR[g.grade]+"'>"+g.grade+"</span><span>"+r.emoji+" "+r.label+"</span><span class='dd'>"+fmtDT(g.ts)+"</span></div>";});
+  if(!list.length)html+="<div class='sub'>Оценок пока нет.</div>";
+  html+="</div>";
+  openDrawer(html);
+  $("#dsAdd").onclick=()=>{closeDrawer();openGrade(s);};
+}
+function openGradeDetail(id){
+  const g=state.grades.find(x=>x.id===id);if(!g)return;
+  const r=REACTIONS[g.reaction]||REACTIONS.neutral;
+  let html="<h2>"+r.emoji+" "+esc(g.subject)+"</h2><div class='sub'>"+fmtDT(g.ts)+"</div>";
+  html+="<div class='dstat'><span class='ggrade' style='--gc:"+GCOLOR[g.grade]+";width:46px;height:46px;font-size:22px'>"+g.grade+"</span><span class='greact r-"+g.reaction+"'>"+r.emoji+" "+r.label+"</span></div>";
+  html+="<div class='ex' style='background:var(--bg0);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13.5px;line-height:1.5;margin:10px 0'>«"+esc(g.message)+"»</div>";
+  html+="<div class='dstat'><span class='chip xp'>+"+g.xp+" XP</span><span class='chip gold'>+"+g.coins+" 💰</span></div>";
+  html+="<div class='row' style='display:flex;gap:9px;margin-top:16px'><button class='btn' style='flex:1' id='gdEdit'>✏️ Изменить</button><button class='btn danger' style='flex:1' id='gdDel'>🗑 Удалить</button></div>";
+  openDrawer(html);
+  $("#gdEdit").onclick=()=>openEdit(id);
+  $("#gdDel").onclick=()=>{closeDrawer();deleteGrades([id]);};
+}
+function openEdit(id){
+  const g=state.grades.find(x=>x.id===id);if(!g)return;
+  const dt=new Date(g.ts),pad=n=>String(n).padStart(2,"0");
+  const local=dt.getFullYear()+"-"+pad(dt.getMonth()+1)+"-"+pad(dt.getDate())+"T"+pad(dt.getHours())+":"+pad(dt.getMinutes());
+  let html="<h2>✏️ Изменить оценку</h2><div class='sub'>Запись от "+fmtDT(g.ts)+"</div>";
+  html+="<label>Предмет</label><select id='edSubject'>"+SUBJECTS.map(s=>"<option"+(s===g.subject?" selected":"")+">"+esc(s)+"</option>").join("")+"</select>";
+  html+="<label>Оценка</label><select id='edGrade'>"+[2,3,4,5].map(x=>"<option"+(x===g.grade?" selected":"")+">"+x+"</option>").join("")+"</select>";
+  html+="<label>Дата и время</label><input type='datetime-local' id='edDate' value='"+local+"'>";
+  html+="<div class='row' style='display:flex;gap:9px;margin-top:18px'><button class='btn' style='flex:1' id='edSave'>Сохранить</button><button class='btn ghost' style='flex:1' id='edCancel'>Отмена</button></div>";
+  openDrawer(html);
+  $("#edCancel").onclick=closeDrawer;
+  $("#edSave").onclick=()=>{const ts=new Date($("#edDate").value).getTime()||g.ts;editGrade(id,$("#edSubject").value,+$("#edGrade").value,ts);closeDrawer();};
+}
+
+/* ================= events ================= */
+function wire(){
+  $$(".tabs button").forEach(b=>b.onclick=()=>{play("click");switchView(b.dataset.view);});
+  $("#actGrade").onclick=()=>openGrade();
+  $("#actFeed").onclick=()=>{renderFood();openOv("#ovFood");};
+  $("#actPet").onclick=petAction;
+  $("#actPlay").onclick=playAction;
+  $("#actJournal").onclick=()=>switchView("journal");
+  $("#actShop").onclick=()=>switchView("shop");
+  $("#dailyChip").onclick=claimDaily;
+  $("#soundBtn").onclick=()=>{state.settings.sound=!state.settings.sound;save();applyPet();if(state.settings.sound)play("coin");};
+  $("#demoBtn").onclick=doDemo;
+  $("#resetBtn").onclick=doReset;
+  $("#petNameBtn").onclick=()=>{$("#nmInput").value=state.pet.name;openOv("#ovName");};
+  $("#nmSave").onclick=()=>{const v=$("#nmInput").value.trim();if(v){state.pet.name=v;save();applyPet();say("Теперь меня зовут "+v+"! 🐼");}closeAllOv();};
+  $("#jAdd").onclick=()=>openGrade();
+  $("#jExport").onclick=exportCSV;
+  $("#jInfo").onclick=()=>openOv("#ovInfo");
+  $("#gmSubject").onchange=updateGmHint;
+  $$("#gmGrades button").forEach(b=>b.onclick=()=>{gmGrade=+b.dataset.g;$$("#gmGrades button").forEach(x=>x.classList.toggle("sel",x===b));play("click");});
+  $("#gmSave").onclick=()=>{const s=$("#gmSubject").value;closeAllOv();addGrade(s,gmGrade);};
+  $("#cfYes").onclick=()=>{const cb=confirmCb;confirmCb=null;closeAllOv();if(cb)cb();};
+  $("#evoOk").onclick=()=>$("#evoBanner").classList.remove("open");
+  $("#drawerClose").onclick=closeDrawer;
+  $$("[data-close]").forEach(b=>b.onclick=()=>closeAllOv());
+  $$(".overlay").forEach(o=>o.addEventListener("click",e=>{if(e.target===o)closeOv(o);}));
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")closeAllOv();});
+  // food list
+  function renderFood(){const L=$("#foodList");L.innerHTML="";Object.entries(FOODS).forEach(([k,f])=>{const b=document.createElement("button");b.className="food";b.innerHTML="<span class='fe'>"+f.emoji+"</span><span><span class='fn'>"+f.name+"</span><br><span class='fd'>"+f.desc+"</span></span><span class='fp'>"+f.price+" 💰</span>";b.onclick=()=>feed(k);L.appendChild(b);});}
+  // journal filters
+  let deb=null;
+  $("#fSearch").oninput=e=>{clearTimeout(deb);deb=setTimeout(()=>{filter.q=e.target.value;activeViewId=null;renderJournal();},130);};
+  $("#fSubject").onchange=e=>{filter.subject=e.target.value;activeViewId=null;renderJournal();};
+  $("#fReaction").onchange=e=>{filter.reaction=e.target.value;activeViewId=null;renderJournal();};
+  $("#fSort").onchange=e=>{filter.sort=e.target.value;activeViewId=null;renderJournal();};
+  // saved views
+  $("#saveViewBtn").onclick=()=>{$("#vwName").value="";openOv("#ovView");};
+  $("#vwSave").onclick=()=>{const n=$("#vwName").value.trim()||"Мой вид";state.views.push({id:uid(),name:n,q:filter.q,subject:filter.subject,reaction:filter.reaction,sort:filter.sort});save();closeAllOv();renderJournal();toast("Вид «"+n+"» сохранён 💾");};
+  $("#viewsRow").addEventListener("click",e=>{
+    const del=e.target.closest("[data-vdel]");if(del){state.views=state.views.filter(v=>v.id!==del.dataset.vdel);if(activeViewId===del.dataset.vdel)activeViewId=null;save();renderJournal();return;}
+    const chip=e.target.closest(".vchip");if(chip){const v=state.views.find(x=>x.id===chip.dataset.vid);if(!v)return;activeViewId=v.id;filter={q:v.q,subject:v.subject,reaction:v.reaction,sort:v.sort};$("#fSearch").value=v.q;$("#fSubject").value=v.subject;$("#fReaction").value=v.reaction;$("#fSort").value=v.sort;renderJournal();play("click");}
+  });
+  // bulk
+  $("#bulkDel").onclick=()=>{if(selected.size)deleteGrades([...selected]);};
+  $("#bulkClear").onclick=()=>{selected.clear();renderJournal();};
+  // grade rows delegation
+  $("#gradeRows").addEventListener("click",e=>{
+    const ed=e.target.closest("[data-edit]");if(ed){openEdit(ed.dataset.edit);return;}
+    const del=e.target.closest("[data-del]");if(del){deleteGrades([del.dataset.del]);return;}
+    if(e.target.closest(".chk"))return;
+    const row=e.target.closest(".grow");if(row)openGradeDetail(row.dataset.id);
+  });
+  $("#gradeRows").addEventListener("change",e=>{
+    const cb=e.target.closest("[data-sel]");if(!cb)return;
+    if(cb.checked)selected.add(cb.dataset.sel);else selected.delete(cb.dataset.sel);
+    cb.closest(".grow").classList.toggle("selected",cb.checked);updateBulk();
+  });
+  // subject cards click + dnd
+  $("#subjCards").addEventListener("click",e=>{const c=e.target.closest(".scard");if(c)openSubject(c.dataset.subject);});
+  let dragSubj=null;
+  $("#subjCards").addEventListener("dragstart",e=>{const c=e.target.closest(".scard");if(c){dragSubj=c.dataset.subject;e.dataTransfer.effectAllowed="move";}});
+  $("#subjCards").addEventListener("dragover",e=>{e.preventDefault();const c=e.target.closest(".scard");$$(".scard").forEach(x=>x.classList.remove("dragover"));if(c&&c.dataset.subject!==dragSubj)c.classList.add("dragover");});
+  $("#subjCards").addEventListener("drop",e=>{e.preventDefault();const c=e.target.closest(".scard");if(c&&dragSubj&&c.dataset.subject!==dragSubj){const a=state.subjectOrder.indexOf(dragSubj),b=state.subjectOrder.indexOf(c.dataset.subject);state.subjectOrder.splice(a,1);state.subjectOrder.splice(b,0,dragSubj);save();renderJournal();play("click");}dragSubj=null;$$(".scard").forEach(x=>x.classList.remove("dragover"));});
+  $("#subjCards").addEventListener("dragend",()=>{dragSubj=null;$$(".scard").forEach(x=>x.classList.remove("dragover"));});
+  // saved views dnd
+  let dragVid=null;
+  $("#viewsRow").addEventListener("dragstart",e=>{const c=e.target.closest(".vchip");if(c){dragVid=c.dataset.vid;e.dataTransfer.effectAllowed="move";}});
+  $("#viewsRow").addEventListener("dragover",e=>{e.preventDefault();const c=e.target.closest(".vchip");$$(".vchip").forEach(x=>x.classList.remove("dragover"));if(c&&c.dataset.vid!==dragVid)c.classList.add("dragover");});
+  $("#viewsRow").addEventListener("drop",e=>{e.preventDefault();const c=e.target.closest(".vchip");if(c&&dragVid&&c.dataset.vid!==dragVid){const a=state.views.findIndex(v=>v.id===dragVid),b=state.views.findIndex(v=>v.id===c.dataset.vid);const [m]=state.views.splice(a,1);state.views.splice(b,0,m);save();renderJournal();}dragVid=null;$$(".vchip").forEach(x=>x.classList.remove("dragover"));});
+  // shop
+  $("#shopGrid").addEventListener("click",e=>{const b=e.target.closest("[data-item]");if(b)buyItem(b.dataset.item);});
+  // unlock audio on first gesture
+  document.addEventListener("pointerdown",()=>ac(),{once:true});
+  // parallax
+  let px=0,py=0,raf=null;
+  $("#view-pet").addEventListener("pointermove",e=>{px=(e.clientX/innerWidth-.5)*2;py=(e.clientY/innerHeight-.5)*2;if(!raf)raf=requestAnimationFrame(()=>{$("#scene").style.setProperty("--px",px.toFixed(3));$("#scene").style.setProperty("--py",py.toFixed(3));raf=null;});});
+}
+
+/* ================= ambient build ================= */
+function bambooSVG(count,color,op){
+  let s='<svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice">';
+  for(let i=0;i<count;i++){const x=40+i*(1160/count)+Math.random()*40,w=16+Math.random()*14;
+    s+='<g opacity="'+op+'"><rect x="'+x+'" y="-20" width="'+w+'" height="840" rx="'+w/2+'" fill="'+color+'"/>';
+    for(let y=60;y<800;y+=110){s+='<rect x="'+(x-2)+'" y="'+y+'" width="'+(w+4)+'" height="5" rx="2" fill="rgba(0,0,0,.25)"/>';}
+    for(let l=0;l<4;l++){const ly=80+Math.random()*600,dir=Math.random()>.5?1:-1;s+='<path d="M'+(x+w/2)+' '+ly+' q'+(dir*46)+' -18 '+(dir*70)+' 4 q'+(-dir*30)+' 16 '+(-dir*70)+' -4Z" fill="'+color+'" opacity=".8"/>';}
+    s+='</g>';}
+  return s+'</svg>';
+}
+function buildAmbient(){
+  $("#bl1").innerHTML=bambooSVG(9,"#173a2a",.9);
+  $("#bl2").innerHTML=bambooSVG(7,"#1f5a3c",.9);
+  $("#bl3").innerHTML=bambooSVG(5,"#2f7a50",.9);
+  const sc=$("#scene");
+  for(let i=0;i<12;i++){const f=document.createElement("span");f.className="firefly";f.style.left=(Math.random()*100)+"%";f.style.top=(20+Math.random()*70)+"%";f.style.setProperty("--d",(4+Math.random()*5)+"s");f.style.setProperty("--fx",((Math.random()*2-1)*90)+"px");f.style.setProperty("--fy",((Math.random()*2-1)*70)+"px");f.style.animationDelay=(-Math.random()*6)+"s";sc.appendChild(f);}
+  for(let i=0;i<7;i++){const l=document.createElement("span");l.className="leaf";l.style.left=(Math.random()*100)+"%";l.style.setProperty("--d",(11+Math.random()*10)+"s");l.style.setProperty("--fx",((Math.random()*2-1)*160)+"px");l.style.animationDelay=(-Math.random()*18)+"s";sc.appendChild(l);}
+}
+
+/* ================= init ================= */
+function init(){
+  state=load();recompute();applyDecay();
+  // fill filter selects
+  $("#fSubject").innerHTML='<option value="">Все предметы</option>'+SUBJECTS.map(s=>'<option>'+esc(s)+'</option>').join("");
+  $("#fReaction").innerHTML='<option value="">Все реакции</option>'+Object.entries(REACTIONS).map(([k,r])=>'<option value="'+k+'">'+r.emoji+' '+r.label+'</option>').join("");
+  buildAmbient();wire();applyPet();setPetState(idleState());
+  save();
+  requestAnimationFrame(()=>document.body.classList.add("ready"));
+  // blink loop
+  (function blink(){setTimeout(()=>{const w=$("#pandaWrap");if(w.classList.contains("s-idle")){w.classList.add("blinking");setTimeout(()=>w.classList.remove("blinking"),150);}blink();},2600+Math.random()*3200);})();
+  // decay + idle refresh
+  setInterval(()=>{applyDecay();applyPet();save();},30000);
+  // greeting
+  setTimeout(()=>{if(state.grades.length)say("С возвращением! У меня "+state.grades.length+" записей в дневнике 📔");},1200);
+}
+init();
+</script>
+
+<script>
+/* ===== Искорка: облачная синхронизация сайт ⇄ приложение ===== */
+(function(){
+'use strict';
+var SKEY='iskorka_sync_v1';
+var DEFAULT_SERVER='http://127.0.0.1:8000';
+var cfg={key:'',server:'',blobUpdated:0,tombstones:{},last:0};
+try{var raw=localStorage.getItem(SKEY);if(raw)cfg=Object.assign(cfg,JSON.parse(raw)||{});}catch(e){}
+if(!cfg.tombstones)cfg.tombstones={};
+if(!cfg.server)cfg.server=(location.protocol==='http:'||location.protocol==='https:')?location.origin:DEFAULT_SERVER;
+var snapshot={},applying=false,busy=false,timer=null,status='guest',lastErr='';
+
+function persist(){try{localStorage.setItem(SKEY,JSON.stringify(cfg));}catch(e){}}
+function core(g){return JSON.stringify([g.subject,g.grade,g.ts,g.reaction,g.message,g.xp,g.coins,g.moodDelta]);}
+function rebuild(){snapshot={};(state.grades||[]).forEach(function(g){snapshot[g.id]=core(g);});}
+function api(){return (cfg.server||'').replace(/\/+$/,'')+'/api/sync';}
+function ago(ts){if(!ts)return 'ещё не синхронизировано';var s=Math.round((Date.now()-ts)/1000);
+  if(s<10)return 'только что';if(s<60)return s+' с назад';if(s<3600)return Math.round(s/60)+' мин назад';
+  return new Date(ts).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});}
+
+function paint(){
+  var b=document.getElementById('syncBtn');
+  var map={guest:['☁️','Гость'],syncing:['🔄','Синхронизация'],ok:['✅','Синхронизировано'],
+           offline:['📴','Офлайн'],error:['⚠️','Ошибка связи']};
+  var m=map[status]||map.guest;
+  if(b){b.className='syncchip '+status;b.innerHTML='<span class="si">'+m[0]+'</span><span class="sl">'+m[1]+'</span>';
+    b.title=cfg.key?('Код: '+cfg.key+' · '+cfg.server):'Данные только на этом устройстве — нажми, чтобы включить синхронизацию';}
+  var st=document.getElementById('syStatus');
+  if(st){
+    if(cfg.key){
+      st.innerHTML='<span class="sydot on"></span> Аккаунт подключён · код <span class="code">'+esc(cfg.key)+'</span><br>'
+        +'Сервер: <b>'+esc(cfg.server)+'</b><br>Последняя синхронизация: <b>'+esc(ago(cfg.last))+'</b>'
+        +(lastErr?('<br><span style="color:var(--amber)">Ошибка: '+esc(lastErr)+'</span>'):'');
+    }else{
+      st.innerHTML='<span class="sydot"></span> Гостевой режим: данные хранятся только на этом устройстве.<br>'
+        +'Придумай код, чтобы связать сайт и приложение.';
+    }
+  }
+  var meta=document.getElementById('syMeta');
+  if(meta){
+    var n=(state.grades||[]).length, del=Object.keys(cfg.tombstones).length;
+    meta.innerHTML='<span class="chip">📔 '+n+' записей</span>'
+      +'<span class="chip xp">⭐ '+(state.pet?state.pet.xp:0)+' XP</span>'
+      +'<span class="chip gold">💰 '+(state.pet?state.pet.coins:0)+'</span>'
+      +(del?'<span class="chip">🗑 '+del+' удалено</span>':'')
+      +'<span class="chip">'+(navigator.onLine?'🌐 онлайн':'📴 офлайн')+'</span>';
+  }
+}
+
+function setStatus(s,err){status=s;lastErr=err||'';paint();}
+
+function doSync(silent){
+  if(!cfg.key){setStatus('guest');return Promise.resolve();}
+  if(busy)return Promise.resolve();
+  if(!navigator.onLine){setStatus('offline');return Promise.resolve();}
+  busy=true;setStatus('syncing');
+  var grades=[],seen={};
+  (state.grades||[]).forEach(function(g){
+    seen[g.id]=1;
+    var c=core(g);
+    if(snapshot[g.id]!==c){g.updated=Date.now();snapshot[g.id]=c;}
+    var copy=Object.assign({},g);copy.updated=g.updated||g.ts||Date.now();
+    grades.push(copy);
+  });
+  Object.keys(snapshot).forEach(function(id){
+    if(!seen[id]){cfg.tombstones[id]=Date.now();delete snapshot[id];}
+  });
+  var tombs=Object.keys(cfg.tombstones).map(function(id){return {id:id,updated:cfg.tombstones[id]};});
+  var blob={pet:state.pet,inventory:state.inventory,views:state.views,
+            subjectOrder:state.subjectOrder,settings:state.settings};
+  return fetch(api(),{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({key:cfg.key,grades:grades,tombstones:tombs,blob:blob,blobUpdated:cfg.blobUpdated})})
+  .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+  .then(function(d){
+    if(d.error)throw new Error(d.error);
+    applying=true;
+    (d.tombstones||[]).forEach(function(t){
+      if(!cfg.tombstones[t.id]||t.updated>cfg.tombstones[t.id])cfg.tombstones[t.id]=t.updated;
+    });
+    var tomb=cfg.tombstones;
+    state.grades=(d.grades||[]).filter(function(g){
+      var t=tomb[g.id];return !t||t<(g.updated||g.ts||0);
+    });
+    if(d.blob&&(d.blobUpdated||0)>=cfg.blobUpdated){
+      if(d.blob.pet)state.pet=d.blob.pet;
+      state.inventory=d.blob.inventory||{};
+      state.views=d.blob.views||[];
+      if(d.blob.subjectOrder)state.subjectOrder=d.blob.subjectOrder;
+      if(d.blob.settings)state.settings=Object.assign(state.settings,d.blob.settings);
+      cfg.blobUpdated=d.blobUpdated||0;
+    }
+    recompute();rebuild();save();renderAll();
+    applying=false;busy=false;
+    cfg.last=Date.now();persist();setStatus('ok');
+    if(!silent){toast('Синхронизировано ✓ '+state.grades.length+' записей');play('coin');}
+  })
+  .catch(function(e){
+    applying=false;busy=false;
+    setStatus(navigator.onLine?'error':'offline',String(e&&e.message||e));
+    if(!silent)toast('Сервер недоступен: '+(e&&e.message||e));
+  });
+}
+
+function schedule(){
+  if(!cfg.key)return;
+  clearTimeout(timer);
+  timer=setTimeout(function(){doSync(true);},1500);
+}
+
+var _save=save;
+save=function(){
+  _save();
+  if(!applying){cfg.blobUpdated=Date.now();persist();schedule();}
+};
+
+function openSync(){
+  document.getElementById('syCode').value=cfg.key||'';
+  document.getElementById('syServer').value=cfg.server||'';
+  paint();
+  openOv('#ovSync');
+}
+
+function connect(){
+  var code=(document.getElementById('syCode').value||'').trim();
+  var srv=(document.getElementById('syServer').value||'').trim().replace(/\/+$/,'');
+  if(code.length<6){toast('Код должен быть не короче 6 символов');return;}
+  if(!srv){toast('Укажи адрес сервера');return;}
+  var changed=(code!==cfg.key);
+  cfg.key=code;cfg.server=srv;
+  if(changed){cfg.blobUpdated=Date.now();}
+  persist();closeAllOv();switchView('pet');
+  say('Синхронизация включена! Теперь сайт и приложение — вместе ☁️');
+  doSync(false).then(function(){
+    if(status==='ok'){confetti(26);setPetState('happy',2600);}
+  });
+}
+
+function disconnect(){
+  cfg.key='';persist();setStatus('guest');closeAllOv();
+  toast('Отключено: данные остались на этом устройстве');
+}
+
+function copyCode(){
+  if(!cfg.key){toast('Сначала подключи код');return;}
+  var t=document.createElement('textarea');
+  t.value=cfg.key;document.body.appendChild(t);t.select();
+  try{document.execCommand('copy');toast('Код скопирован 📋');}catch(e){toast('Код: '+cfg.key);}
+  document.body.removeChild(t);
+}
+
+document.getElementById('syncBtn').onclick=openSync;
+document.getElementById('syConnect').onclick=connect;
+document.getElementById('syNow').onclick=function(){doSync(false);};
+document.getElementById('syOff').onclick=disconnect;
+document.getElementById('syCopy').onclick=copyCode;
+document.getElementById('syCode').addEventListener('keydown',function(e){if(e.key==='Enter')connect();});
+window.addEventListener('online',function(){paint();if(cfg.key)doSync(true);});
+window.addEventListener('offline',function(){paint();});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&cfg.key)doSync(true);});
+
+rebuild();
+setStatus(cfg.key?(navigator.onLine?'syncing':'offline'):'guest');
+if(cfg.key)doSync(true);
+setInterval(function(){paint();if(cfg.key&&navigator.onLine&&!document.hidden)doSync(true);},60000);
+})();
+</script>
+
+
+<script>
+/* ===== Искорка: МЭШ — авторизация и автоимпорт оценок ===== */
+(function(){
+'use strict';
+var MKEY='iskorka_mesh_v1';
+var mcfg={key:'',auto:true,days:30,last:0,connected:false,name:'',cls:'',imported:0};
+try{var r=localStorage.getItem(MKEY);if(r)mcfg=Object.assign(mcfg,JSON.parse(r)||{});}catch(e){}
+var mbusy=false;
+
+function syncCfg(){try{return JSON.parse(localStorage.getItem('iskorka_sync_v1')||'{}')||{};}catch(e){return {};}}
+function server(){var s=syncCfg();var base=(s.server||'');
+  if(!base)base=(location.protocol==='http:'||location.protocol==='https:')?location.origin:'http://127.0.0.1:8000';
+  return base.replace(/\/+$/,'');}
+function key(){var k=(mcfg.key||'').trim();if(k)return k;var s=syncCfg();return (s.key||'').trim();}
+function mpersist(){try{localStorage.setItem(MKEY,JSON.stringify(mcfg));}catch(e){}}
+
+function post(path,body){
+  return fetch(server()+path,{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(body||{})}).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});});
+}
+
+var SUBJ_MAP={
+ 'математика':'Алгебра','алгебра':'Алгебра','геометрия':'Геометрия',
+ 'русский язык':'Русский язык','литература':'Литература','география':'География',
+ 'история':'История','физика':'Физика','химия':'Химия','биология':'Биология',
+ 'информатика':'Информатика','английский язык':'Английский язык','обществознание':'История',
+ 'окружающий мир':'Биология','обж':'История','обзр':'История','технология':'Информатика',
+ 'изо':'Литература','музыка':'Литература','физическая культура':'Физкультура'
+};
+var EXTRA_COLORS=['#4cc3ff','#2dd4bf','#ff7bac','#ffd166','#3fae6a','#ff9f43','#a78bfa','#a3e635','#e879f9','#f87171'];
+function mapSubject(name){
+  var n=String(name||'').trim();
+  var hit=SUBJ_MAP[n.toLowerCase()];
+  var s=hit||n;
+  if(SUBJECTS.indexOf(s)<0){
+    SUBJECTS.push(s);
+    SCOLOR[s]=EXTRA_COLORS[SUBJECTS.length%EXTRA_COLORS.length];
+    if(state.subjectOrder.indexOf(s)<0)state.subjectOrder.push(s);
+    var sel=document.getElementById('gmSubject');
+    if(sel){var o=document.createElement('option');o.textContent=s;sel.appendChild(o);}
+    var fs=document.getElementById('fSubject');
+    if(fs){var o2=document.createElement('option');o2.textContent=s;fs.appendChild(o2);}
+  }
+  return s;
+}
+function parseTs(s){
+  if(!s)return Date.now();
+  var t=Date.parse(String(s).replace(' ','T'));
+  return isNaN(t)?Date.now():t;
+}
+
+function paint(){
+  var b=document.getElementById('meshBtn');
+  if(b){
+    b.className='meshchip'+(mcfg.connected?'':' off')+(mbusy?' busy':'');
+    b.innerHTML='<span class="mi">'+(mbusy?'🔄':'🏫')+'</span><span class="ml">'+(mcfg.connected?'МЭШ ✓':'МЭШ')+'</span>';
+    b.title=mcfg.connected?('МЭШ: '+(mcfg.name||'ученик')+' '+(mcfg.cls||'')):'Подключить МЭШ — оценки появятся сами';
+  }
+  var st=document.getElementById('mStatus');
+  if(st){
+    st.innerHTML=mcfg.connected
+      ?('<span class="sydot on"></span> МЭШ подключён: <b>'+esc(mcfg.name||'ученик')+'</b> '+(mcfg.cls?('· '+esc(mcfg.cls)):'')
+        +'<br>Последний импорт: <b>'+(mcfg.last?new Date(mcfg.last).toLocaleString('ru-RU'):'ещё не было')+'</b>'
+        +'<br>Автоимпорт: <b>'+(mcfg.auto?'включён':'выключен')+'</b>')
+      :'<span class="sydot"></span> МЭШ не подключён. Оценки можно вводить вручную кнопкой «📚 Оценка».';
+  }
+  var meta=document.getElementById('mMeta');
+  if(meta){
+    var meshCount=(state.grades||[]).filter(function(g){return g.source==='mesh';}).length;
+    meta.innerHTML='<span class="chip">🏫 из МЭШ: '+meshCount+'</span>'
+      +'<span class="chip">✍️ вручную: '+((state.grades||[]).length-meshCount)+'</span>'
+      +'<span class="chip">📔 всего: '+(state.grades||[]).length+'</span>';
+  }
+}
+
+function ingest(marks){
+  var have={};
+  (state.grades||[]).forEach(function(g){if(g.meshId)have[String(g.meshId)]=1;});
+  var fresh=(marks||[]).filter(function(m){return !have[String(m.meshId)];})
+    .sort(function(a,b){return parseTs(a.createdAt)-parseTs(b.createdAt);});
+  if(!fresh.length){paint();return 0;}
+  var last=null;
+  fresh.forEach(function(m){
+    var subj=mapSubject(m.subject);
+    var grade=Math.max(2,Math.min(5,parseInt(m.grade,10)||2));
+    var ts=parseTs(m.createdAt);
+    var nb=normBefore(subj,ts,state.grades);
+    var res=reactionFor(grade,nb.avg,nb.count,subj);
+    var msg=res.msg;
+    if(m.comment)msg+=' · '+m.comment;
+    if(m.controlForm)msg+=' ('+m.controlForm+')';
+    state.grades.push({id:'mesh-'+String(m.meshId),meshId:String(m.meshId),source:'mesh',
+      subject:subj,grade:grade,ts:ts,reaction:res.key,message:msg,xp:res.xp,coins:res.coins,
+      moodDelta:res.mood,weight:m.weight||1,updated:Date.now()});
+    state.pet.xp+=res.xp;state.pet.coins+=res.coins;
+    state.pet.mood=Math.max(20,Math.min(100,state.pet.mood+res.mood));
+    last=res;
+  });
+  recompute();save();renderAll();
+  mcfg.imported=(mcfg.imported||0)+fresh.length;mpersist();
+  if(last){
+    switchView('pet');
+    setPetState(last.anim,3600);
+    say('Из МЭШ пришло '+fresh.length+' новых оценок! '+last.msg);
+    if(last.key==='support'||last.key==='happy'){confetti(60);play('support');}
+    else play(last.anim==='sad'?'sad':'happy');
+    floater('+'+fresh.length+' 🏫','#7fd67f');
+  }
+  paint();
+  return fresh.length;
+}
+
+function pull(silent){
+  if(mbusy)return Promise.resolve(0);
+  var k=key();
+  if(!k){if(!silent)toast('Сначала укажи код синхронизации (от 6 символов)');return Promise.resolve(0);}
+  mbusy=true;paint();
+  return post('/api/mesh/pull',{key:k,days:mcfg.days})
+    .then(function(r){
+      mbusy=false;
+      if(!r.ok||r.j.error){
+        if(r.j.expired){mcfg.connected=false;mpersist();}
+        paint();
+        if(!silent)toast(r.j.error||'МЭШ не ответил');
+        return 0;
+      }
+      mcfg.connected=true;mcfg.last=Date.now();mpersist();
+      var n=ingest(r.j.marks);
+      if(!silent)toast(n?('Импортировано из МЭШ: '+n+' ✓'):'Новых оценок в МЭШ нет');
+      paint();
+      return n;
+    })
+    .catch(function(e){mbusy=false;paint();if(!silent)toast('Сервер недоступен: '+e.message);return 0;});
+}
+
+function connect(){
+  var k=(document.getElementById('mKey').value||'').trim();
+  var t=(document.getElementById('mToken').value||'').trim();
+  if(k.length<6){toast('Код синхронизации от 6 символов');return;}
+  if(t.length<10){toast('Вставь auth_token из МЭШ');return;}
+  mcfg.key=k;mpersist();
+  mbusy=true;paint();
+  post('/api/mesh/connect',{key:k,token:t}).then(function(r){
+    mbusy=false;
+    if(!r.ok||r.j.error){paint();toast(r.j.error||'Не удалось подключить МЭШ');return;}
+    mcfg.connected=true;mcfg.name=r.j.name||'';mcfg.cls=r.j.cls||'';mpersist();paint();
+    closeAllOv();switchView('pet');
+    say('МЭШ подключён! Привет, '+(mcfg.name||'ученик')+' 🏫');confetti(40);play('buy');
+    pull(false);
+  }).catch(function(e){mbusy=false;paint();toast('Сервер недоступен: '+e.message);});
+}
+
+function refreshStatus(){
+  var k=key();
+  if(!k){paint();return;}
+  post('/api/mesh/status',{key:k}).then(function(r){
+    if(r.ok&&r.j.connected){mcfg.connected=true;mcfg.name=r.j.name||'';mcfg.cls=r.j.cls||'';}
+    else mcfg.connected=false;
+    mpersist();paint();
+    if(mcfg.connected&&mcfg.auto)pull(true);
+  }).catch(function(){paint();});
+}
+
+function openMesh(){
+  document.getElementById('mKey').value=key();
+  document.getElementById('mToken').value='';
+  document.getElementById('mDays').value=String(mcfg.days||30);
+  document.getElementById('mAuto').checked=!!mcfg.auto;
+  paint();openOv('#ovMesh');refreshStatus();
+}
+
+document.getElementById('meshBtn').onclick=openMesh;
+document.getElementById('mConnect').onclick=connect;
+document.getElementById('mPull').onclick=function(){pull(false);};
+document.getElementById('mDays').onchange=function(){mcfg.days=parseInt(this.value,10)||30;mpersist();};
+document.getElementById('mAuto').onchange=function(){mcfg.auto=this.checked;mpersist();paint();};
+document.getElementById('mOff').onclick=function(){
+  var k=key();
+  post('/api/mesh/disconnect',{key:k}).catch(function(){});
+  mcfg.connected=false;mcfg.name='';mcfg.cls='';mpersist();paint();closeAllOv();
+  toast('МЭШ отключён. Ручной ввод работает как раньше.');
+};
+document.getElementById('mLogin').onclick=function(){
+  var k=key();
+  if(k.length<6){toast('Сначала укажи код синхронизации');return;}
+  var cmd='python3 ~/Desktop/iskorka/iskorka_mesh.py --login --key '+k+' --server '+server();
+  var ta=document.createElement('textarea');ta.value=cmd;document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');toast('Команда входа скопирована — вставь в Терминал 📋');}
+  catch(e){toast('В Терминале: '+cmd);}
+  document.body.removeChild(ta);
+};
+
+setInterval(function(){if(mcfg.connected&&mcfg.auto&&!document.hidden)pull(true);},900000);
+window.addEventListener('online',function(){if(mcfg.connected&&mcfg.auto)pull(true);});
+paint();
+refreshStatus();
+})();
+</script>
+
+
+<script>
+/* ===== Искорка: вход по QR для телефона ===== */
+(function(){
+'use strict';
+function scfg(){try{return JSON.parse(localStorage.getItem('iskorka_sync_v1')||'{}')||{};}catch(e){return {};}}
+function base(){var b=scfg().server||'';
+  if(!b)b=(location.protocol==='http:'||location.protocol==='https:')?location.origin:'http://127.0.0.1:8000';
+  return b.replace(/\/+$/,'');}
+function curKey(){return (scfg().key||'').trim();}
+function gen(){var w=['panda','bambuk','iskra','sova','kot','lis'];
+  return w[Math.floor(Math.random()*w.length)]+'-'+Math.floor(1000+Math.random()*9000);}
+
+function fill(){
+  var k=curKey(),b=base(),link=b+'/go/'+encodeURIComponent(k);
+  var img=document.getElementById('qrImg');
+  if(k){img.src=b+'/api/qr?text='+encodeURIComponent(link);img.style.display='block';}
+  else{img.removeAttribute('src');img.style.display='none';}
+  document.getElementById('qrCode').textContent=k||'код ещё не придуман';
+  document.getElementById('qrLink').textContent=k?link:'';
+  document.getElementById('qrHint').textContent=k
+    ? 'МЭШ подключается один раз на любом устройстве. Телефон потом получает оценки сам.'
+    : 'Нажми «Придумать код за меня» — и покажи квадрат телефоном.';
+}
+function openQr(){fill();openOv('#ovQr');}
+
+var bQr=document.getElementById('syQr');
+if(bQr)bQr.onclick=function(){
+  if(!curKey()){
+    document.getElementById('syCode').value=gen();
+    document.getElementById('syServer').value=base();
+    document.getElementById('syConnect').click();
+    setTimeout(openQr,1400);
+  } else openQr();
+};
+var bEasy=document.getElementById('mEasy');
+if(bEasy)bEasy.onclick=function(){
+  closeAllOv();
+  if(!curKey()){
+    document.getElementById('syCode').value=gen();
+    document.getElementById('syServer').value=base();
+    document.getElementById('syConnect').click();
+    setTimeout(openQr,1400);
+  } else openQr();
+  toast('Подключи МЭШ один раз — телефон получит оценки сам 📲');
+};
+document.getElementById('qrMake').onclick=function(){
+  document.getElementById('syCode').value=gen();
+  document.getElementById('syServer').value=base();
+  document.getElementById('syConnect').click();
+  setTimeout(fill,1400);
+};
+document.getElementById('qrCopy').onclick=function(){
+  var k=curKey();if(!k){toast('Сначала придумай код');return;}
+  var link=base()+'/go/'+encodeURIComponent(k);
+  var t=document.createElement('textarea');t.value=link;document.body.appendChild(t);t.select();
+  try{document.execCommand('copy');toast('Ссылка скопирована 📋');}catch(e){toast(link);}
+  document.body.removeChild(t);
+};
+document.getElementById('qrPage').onclick=function(){
+  var k=curKey();
+  window.open(base()+'/invite'+(k?('?key='+encodeURIComponent(k)):''),'_blank');
+};
+
+try{
+  if(localStorage.getItem('iskorka_invite_flag')==='1'){
+    localStorage.removeItem('iskorka_invite_flag');
+    setTimeout(function(){
+      confetti(60);play('support');setPetState('happy',3600);
+      say('Ура! Ты со мной на телефоне! Все оценки уже тут 🐼📱');
+      toast('Телефон подключён ✓ Оценки будут появляться сами');
+    },900);
+  }
+}catch(e){}
+})();
+</script>
+
+<!--ISKDL2--><style>
+#dlBtn{display:inline-flex;align-items:center;gap:7px;background:linear-gradient(135deg,var(--gold),var(--amber));
+border:1px solid var(--gold);border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:800;color:#3a2a00;
+transition:.2s;white-space:nowrap;box-shadow:0 4px 14px rgba(255,209,102,.28)}
+#dlBtn:hover{transform:translateY(-1px);filter:brightness(1.1)}
+#ovDownload .modal{max-width:440px}
+#dlDevice{margin-top:10px}
+</style><div class="overlay" id="ovDownload"><div class="modal">
+<h2>📲 Скачать Искорку</h2>
+<div class="qrwrap">
+<div class="qrimg" id="dlQrBox"><img id="dlQr" alt="QR-код ссылки на Искорку"></div>
+<div class="linkline" id="dlLink"></div>
+</div>
+<div class="syhint" id="dlDevice"></div>
+<ol class="qrsteps" id="dlSteps"></ol>
+<div class="syrow">
+<button class="btn" id="dlInstall" type="button">📲 Установить</button>
+<button class="btn ghost" id="dlCopy" type="button">Скопировать ссылку</button>
+</div>
+<div class="syhint">Бесплатно · около 1 МБ · iPhone, Android, Windows, macOS, Linux. Иконка появится на рабочем столе, оценки и питомец останутся общими.</div>
+<div class="row"><button class="btn ghost" type="button" id="dlClose">Закрыть</button></div>
+</div></div><script>
+(function(){
+'use strict';
+var D=document,ov=D.getElementById('ovDownload');
+if(!ov)return;
+var ua=navigator.userAgent||'',pl=(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||'';
+var isIPad=/Macintosh/.test(ua)&&navigator.maxTouchPoints>1;
+var isIOS=/iPhone|iPad|iPod/.test(ua)||isIPad,isAndroid=/Android/.test(ua);
+var isMac=!isIOS&&/Mac/.test(pl+ua),isWin=/Win/.test(pl+ua);
+var isSaf=/Safari/.test(ua)&&!/Chrome|Chromium|CriOS|Edg|YaBrowser|OPR/.test(ua);
+var isFF=/Firefox|FxiOS/.test(ua);
+var osKey=isIOS?'ios':isAndroid?'android':isWin?'windows':isMac?'macos':'linux';
+var osName={ios:'iPhone / iPad',android:'Android',windows:'Windows',macos:'macOS',linux:'Linux'}[osKey];
+var brName=isFF?'Firefox':/YaBrowser/.test(ua)?'Яндекс Браузер':/Edg/.test(ua)?'Edge':isSaf?'Safari':'Chrome';
+var alone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+var STEPS={
+ios:['Открой этот сайт в Safari (именно в Safari).','Нажми «Поделиться» — квадрат со стрелкой вверх.','Выбери «На экран „Домой“».','Нажми «Добавить» — панда появится на рабочем столе.'],
+android:['Открой сайт в Chrome.','Нажми «Установить» ниже или меню ⋮ → «Установить приложение».','Подтверди установку.','Иконка появится на рабочем столе и в списке приложений.'],
+windows:['Открой сайт в Chrome или Edge.','Нажми «Установить» ниже или иконку ⊕ в адресной строке.','Подтверди «Установить».','Закрепи окно на панели задач.'],
+macos:['Chrome или Edge: нажми «Установить» ниже.','Safari: меню «Файл» → «Добавить в Dock» (macOS Sonoma и новее).','Подтверди.','Запускай панду из Dock или Launchpad.'],
+linux:['Открой сайт в Chrome, Chromium или Brave.','Нажми «Установить» ниже или меню ⋮ → «Установить страницу как приложение».','Подтверди.','Ярлык появится в меню приложений.']};
+var deferred=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;paint();});
+window.addEventListener('appinstalled',function(){deferred=null;paint();
+if(typeof confetti==='function')confetti(50);
+if(typeof toast==='function')toast('Искорка установлена 🐼');});
+function paint(){
+var b=D.getElementById('dlInstall');
+b.textContent=alone?'✅ Уже установлено':deferred?'📲 Установить сейчас':'📖 Как установить';
+b.disabled=alone;
+D.getElementById('dlDevice').innerHTML='Твоё устройство: <b>'+osName+'</b> · '+brName+(alone?' · уже приложение ✅':'');
+}
+function siteUrl(){
+if(location.protocol==='http:'||location.protocol==='https:')return location.origin+'/';
+try{var c=JSON.parse(localStorage.getItem('iskorka_sync_v1')||'{}');if(c.server)return c.server.replace(/\/+$/,'')+'/';}catch(e){}
+return 'http://127.0.0.1:8000/';
+}
+function fill(){
+var url=siteUrl();
+D.getElementById('dlLink').textContent=url;
+var img=D.getElementById('dlQr'),box=D.getElementById('dlQrBox');
+img.onerror=function(){box.style.display='none';};
+img.src=url.replace(/\/$/,'')+'/api/qr?text='+encodeURIComponent(url);
+box.style.display='';
+var ol=D.getElementById('dlSteps');ol.innerHTML='';
+var st=STEPS[osKey];
+for(var i=0;i<st.length;i++){var li=D.createElement('li');li.textContent=st[i];ol.appendChild(li);}
+paint();
+}
+function open(){fill();ov.classList.add('open');}
+function close(){ov.classList.remove('open');}
+D.getElementById('dlBtn').addEventListener('click',open);
+D.getElementById('dlClose').addEventListener('click',close);
+ov.addEventListener('click',function(e){if(e.target===ov)close();});
+D.getElementById('dlInstall').addEventListener('click',function(){
+if(alone){if(typeof toast==='function')toast('Ты уже в приложении 🐼');return;}
+if(deferred){var d=deferred;deferred=null;
+try{d.prompt();}catch(e){paint();return;}
+d.userChoice.then(function(c){if(c&&c.outcome==='accepted'&&typeof play==='function')play('buy');paint();}).catch(function(){paint();});}
+else{if(typeof toast==='function')toast('Для '+osName+' — шаги ниже 👇');
+D.getElementById('dlSteps').scrollIntoView({behavior:'smooth',block:'nearest'});}
+});
+D.getElementById('dlCopy').addEventListener('click',function(){
+var url=siteUrl();
+function ok(){if(typeof toast==='function')toast('Ссылка скопирована 📋');}
+function fb(){var t=D.createElement('textarea');t.value=url;t.style.position='fixed';t.style.opacity='0';
+D.body.appendChild(t);t.select();try{D.execCommand('copy');ok();}catch(e){}D.body.removeChild(t);}
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(ok).catch(fb);else fb();
+});
+paint();
+})();
+</script><!--/ISKDL2-->
+</body>
+</html>
