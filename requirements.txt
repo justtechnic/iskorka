@@ -1,4 +1,5 @@
 flask==3.0.3
 qrcode==7.4.2
 pillow==10.2.0
-requests==2.31.0gunicorn
+requests==2.31.0
+gunicorn
